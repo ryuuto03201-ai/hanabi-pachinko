@@ -76,7 +76,7 @@ header #inv{background:var(--gold);color:#5c0410}
 .card input{width:100%;height:48px;border-radius:12px;border:2px solid var(--gold);background:#12051d;padding:0 14px;margin:4px 0 12px;user-select:text;-webkit-user-select:text}
 .card label{display:block;text-align:left;font-weight:800}
 .big{width:100%;height:58px;border-radius:16px;background:var(--red);font:400 21px "Dela Gothic One",sans-serif}
-.sub{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#5c0410;font-weight:800;margin-top:10px}.sub.q{background:#5b1f55;color:var(--cream)}
+.sub{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#5c0410;font-weight:800;margin-top:10px}a.sub{display:grid;place-items:center;text-decoration:none}.sub.q{background:#5b1f55;color:var(--cream)}
 .card ol.steps{text-align:left;padding-left:1.4em;margin:0 0 14px}.steps li{margin:6px 0}#url{font-size:14px;margin-bottom:0}#invite{z-index:10}#invite p{margin:0 0 12px;text-align:left}
 .card small{display:block;margin-top:12px;font-size:13px}
 #rank{list-style:none;padding:0;margin:0 0 16px}#rank li{display:flex;gap:10px;padding:8px 12px;border-radius:10px;font-weight:800}
@@ -101,12 +101,9 @@ header #inv{background:var(--gold);color:#5c0410}
 <small id="net">接続を確認中…</small><small>玉はゲーム内だけのもので、お金はかかりません。演出で画面が光ります。</small>
 </div></div>
 <div class="over" id="invite" hidden><div class="card"><h2>友達を招待</h2>
-<div id="iLink" hidden><p>このリンクを開いた人は、ログインなしで同じ部屋に入れます。</p>
+<div id="iLink" hidden><p>このリンクを開いた人は、ログインなしで同じ部屋に入れます。</p><p id="iOut" hidden>一緒に打つには、あなたもこのリンクの部屋に入ってください。</p>
 <label for="url">この部屋の招待リンク</label><input id="url" readonly>
-<button class="sub" id="sendUrl">リンクを送る</button><button class="sub q" id="copyUrl">リンクをコピー</button><button class="sub q" id="newRoom">新しい部屋を作る</button></div>
-<div id="iClaude" hidden><ol class="steps"><li>下の「招待をはじめる」を押す</li><li>友達のメールアドレスを入れて招待する</li><li>友達が招待を開き、Claudeにログインすると同じ台に集まる</li></ol>
-<claude-share id="shareTag" hidden><button class="sub">招待をはじめる</button></claude-share>
-<small>「リンクを知っている全員」で送ると、相手はソロプレイになります。一緒に遊ぶにはメールでの招待が必要です。招待ボタンが出ないときは、ページの共有メニューを使ってください。</small></div>
+<button class="sub" id="sendUrl">リンクを送る</button><a class="sub" id="enter" hidden target="_blank" rel="noopener">自分もこの部屋に入る</a><button class="sub q" id="copyUrl">リンクをコピー</button><button class="sub q" id="newRoom">新しい部屋を作る</button></div>
 <p id="iSolo" hidden>この開き方では招待リンクを作れません。Webに公開したページを開いてください。</p>
 <small id="iMsg" role="status"></small><button class="big" id="iClose" style="margin-top:12px">もどる</button></div></div>
 <div class="over" id="result" hidden><div class="card"><h2>レース結果</h2><ol id="rank"></ol><button class="big" id="close">つづけて打つ</button></div></div>
@@ -318,12 +315,14 @@ function viaBroker(){ // claude.ai の外に置いたとき：リンクの #合�
   send=()=>{if(m.connected)m.publish(base+id,JSON.stringify(mine()))};
   setInterval(()=>{let ch=0;for(const[k,v]of all)if(Date.now()-v.t>9000){all.delete(k);ch=1}if(ch)push()},2000)};
  document.head.append(sc)}
-const openInvite=()=>{$('iLink').hidden=host!=='link';$('iClaude').hidden=host!=='claude';$('iSolo').hidden=host!=='solo';$('url').value=location.href;$('iMsg').textContent='';$('invite').hidden=false};
+const PUB='https://ryuuto03201-ai.github.io/hanabi-pachinko/',code=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),v=>(v%36).toString(36)).join('');
+let invite='';const link=()=>host==='claude'?(invite=invite||PUB+'#'+code()):location.href;
+const openInvite=()=>{const out=host==='claude';$('iLink').hidden=host==='solo';$('iSolo').hidden=host!=='solo';$('sendUrl').hidden=out;$('enter').hidden=$('iOut').hidden=!out;$('copyUrl').classList.toggle('q',!out);$('url').value=link();if(out)$('enter').href=link();$('iMsg').textContent='';$('invite').hidden=false};
 $('inv').onclick=$('inv2').onclick=openInvite;$('iClose').onclick=()=>$('invite').hidden=true;
-const copyUrl=async()=>{try{await navigator.clipboard.writeText(location.href);$('iMsg').textContent='招待リンクをコピーしました。友達に送ってください'}catch{$('url').focus();$('url').select();$('iMsg').textContent='上のリンクを長押ししてコピーしてください'}};
+const copyUrl=async()=>{try{await navigator.clipboard.writeText(link());$('iMsg').textContent='招待リンクをコピーしました。友達に送ってください'}catch{$('url').focus();$('url').select();$('iMsg').textContent='上のリンクを長押ししてコピーしてください'}};
 $('copyUrl').onclick=copyUrl;
 $('sendUrl').onclick=async()=>{if(!navigator.share)return copyUrl();try{await navigator.share({title:'みんなで花火パチンコ',text:'一緒に打とう！',url:location.href})}catch(e){if(e.name!=='AbortError')copyUrl()}};
-$('newRoom').onclick=()=>{location.hash=''};
+$('newRoom').onclick=()=>{if(host==='claude'){invite='';openInvite();$('iMsg').textContent='新しい部屋のリンクに変えました'}else location.hash=''};
 let lastSent='',lastAt=0;setInterval(()=>{const s=JSON.stringify(mine());if(s!==lastSent||Date.now()-lastAt>3000){lastSent=s;lastAt=Date.now();send()}ui()},700);
 if(window.claude?.use){host='claude';viaClaude().catch(()=>net('solo'))}else if(/claude/.test(location.hostname))net('solo');else if(location.protocol.startsWith('http'))viaBroker();else net('solo');
 
