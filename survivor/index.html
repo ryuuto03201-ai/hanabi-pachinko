@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>インスタンスサバイバー</title>
+<meta name="claude:search" content="A solo or co-op (up to four people by invite link) auto-attack survival game in Japanese set in a social VR world at dusk. The player picks one of four original avatars (a sleepy sheep, a red panda DJ, a screen-faced robot, a jellyfish girl), moves it with a thumb joystick, survives ten minutes of glitches, lag ghosts and T-pose mannequins, picks upgrades on level-up, opens portals chests and fights three bosses across a dusk lounge, an underwater world and a night club, with combos, fever time and character cut-ins. Players can also load their own drawing as the hero. Also known as a survivors-like, bullet heaven, ヴァンサバ風.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=Zen+Maru+Gothic:wght@500;900&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0d2f33;--panel:#144247;--floor:#286468;--coral:#ff6f5e;--lemon:#ffe663;--cream:#fff6e6;--sky:#7fe3e6}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--cream);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}[hidden]{display:none!important}
+h1,h2,.d{font-family:"RocknRoll One",sans-serif;font-weight:400;line-height:1.1;margin:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none}
+#xp{height:14px;background:var(--deep)}#xpf{height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--lemon))}
+#top{display:flex;align-items:flex-start;gap:10px;padding:6px 12px}
+#top>div{flex:1}#clock{font-size:30px;text-align:center;text-shadow:0 2px 0 #0008;font-variant-numeric:tabular-nums}
+#cnt{font-size:14px;font-weight:900;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums}
+#pause{pointer-events:auto;height:44px;padding:0 14px;border-radius:14px;background:var(--panel);font-weight:900;font-size:14px;float:right}
+#boss{margin:0 14px;text-align:center;font-weight:900;font-size:14px;text-shadow:0 1px 3px #000}#boss div{height:12px;border-radius:6px;background:#000a;overflow:hidden}#bossf{display:block;height:100%;background:var(--coral)}
+#ult{position:fixed;right:16px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:92px;height:92px;border-radius:50%;pointer-events:auto;font:400 15px/1.15 "RocknRoll One",sans-serif;color:var(--deep);background:conic-gradient(var(--lemon) var(--p,0%),#ffffff40 0);display:grid;place-items:center}
+#ult span{width:76px;height:76px;border-radius:50%;background:var(--panel);color:var(--cream);display:grid;place-items:center}
+#ult.ok span{background:var(--coral);animation:pulse .5s infinite alternate}@keyframes pulse{to{transform:scale(1.07)}}
+#cmb{position:fixed;left:14px;top:92px;text-shadow:0 2px 0 #1c1030,0 0 10px #1c1030;font-weight:900}#cmb b{display:inline-block;font-size:48px;line-height:1;color:var(--lemon);transform-origin:0 100%;transition:transform .08s;font-weight:400}#cmb span{margin-left:6px;font-size:15px}#cmb i{display:block;width:104px;height:6px;border-radius:3px;background:#0008;overflow:hidden;margin-top:4px}#cmbar{display:block;height:100%;background:var(--coral)}
+#rk{position:fixed;left:14px;top:158px;font-size:28px;color:#fff;-webkit-text-stroke:6px #c9243f;paint-order:stroke fill;opacity:0}#rk.go{animation:rk 1.7s}@keyframes rk{0%{transform:scale(3) rotate(-14deg);opacity:0}12%{transform:scale(1) rotate(-5deg);opacity:1}80%{opacity:1}100%{opacity:0;transform:rotate(-5deg) translateY(-12px)}}
+#log{position:fixed;left:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:min(58vw,300px);display:grid;gap:4px;justify-items:start}#log p{margin:0;background:#14202bc9;border-radius:10px;padding:3px 10px;font-size:13px;animation:in .2s}#log b{color:var(--sky);font-weight:900}
+#cin{position:fixed;inset:0;z-index:4;overflow:hidden;background:#1c1030a8}#cin div{position:absolute;left:-10%;right:-10%;top:26%;height:44%;transform:rotate(-7deg);background:repeating-linear-gradient(100deg,#ff6f5e 0 46px,#ff8a5e 46px 92px);border-block:7px solid var(--lemon);animation:slab .85s}#cuti{position:absolute;height:92%;top:8%;left:50%;transform:translateX(-50%);animation:slin .85s;filter:drop-shadow(12px 8px 0 #1c1030)}#cutn{position:absolute;left:0;right:0;top:62%;text-align:center;font-size:clamp(36px,12vw,72px);color:#fff;-webkit-text-stroke:10px #1c1030;paint-order:stroke fill;transform:rotate(-7deg);animation:cn .85s}
+@keyframes slab{0%{transform:rotate(-7deg) scaleY(0)}18%{transform:rotate(-7deg)}}@keyframes slin{0%{transform:translateX(60%)}25%{transform:translateX(-46%)}100%{transform:translateX(-54%)}}@keyframes cn{0%,20%{transform:rotate(-7deg) scale(3);opacity:0}38%{transform:rotate(-7deg);opacity:1}}
+#toast{position:fixed;left:0;right:0;top:25%;text-align:center;font-size:clamp(22px,6.6vw,42px);text-shadow:0 4px 0 #0d2f33,0 0 14px #0d2f33;color:var(--lemon);padding:0 12px}
+</style>
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="cv"></canvas>
+<div id="hud" hidden><div id="xp"><div id="xpf"></div></div>
+<div id="top"><div id="cnt"></div><div id="clock" class="d">0:00</div><div><button id="pause">メニュー</button></div></div>
+<div id="boss" hidden><span id="bossn"></span><div><i id="bossf"></i></div></div>
+<div id="mates"></div><button id="say">ひとこと</button><div id="says" hidden></div><div id="cmb" hidden><b id="cmn" class="d">0</b><span>コンボ</span><i><u id="cmbar"></u></i></div><div id="rk" class="d"></div><div id="log" aria-hidden="true"></div>
+<div id="toast" class="d" aria-live="polite"></div>
+<button id="ult"><span>パーティ<br>クル全開</span></button></div>
+
+<style>
+.scr{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:16px;background:#0d2f33d9}
+.box{width:min(100%,440px);background:var(--panel);border-radius:26px;padding:20px;box-shadow:0 0 0 3px #7fe3e655,0 20px 50px #0008}
+.big{width:100%;min-height:60px;border-radius:18px;background:var(--coral);color:#3a0d08;font:400 22px "RocknRoll One",sans-serif;margin-top:12px}
+.sub{width:100%;min-height:48px;border-radius:14px;background:#23636a;font-weight:900;margin-top:8px}
+#title{background:linear-gradient(#0d2f3300 55%,#0d2f3388);padding:0;display:flex;flex-direction:column;justify-content:flex-end}
+#title .hd{padding:26px 18px 0;text-align:center;flex:1}
+#title h1{font-size:clamp(34px,10.4vw,58px);text-shadow:0 5px 0 #0d2f33}
+#title .hd p{margin:8px 0 0;font-weight:900;text-shadow:0 1px 4px #0d2f33}
+#dock{width:min(100%,560px);margin:auto;background:var(--panel);border-radius:28px 28px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#avs{display:flex;gap:8px;overflow-x:auto;padding:4px}
+#avs button{flex:none;width:80px;height:116px;border-radius:16px;background:#0d2f33;padding:4px;font-size:13px;font-weight:900;display:grid;grid-template-rows:1fr auto;justify-items:center;overflow:hidden}
+#avs button.on{box-shadow:0 0 0 3px var(--lemon)}#avs img,#avs canvas{height:80px;max-width:78px;object-fit:contain}#avs span{max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#desc{display:flex;gap:10px;align-items:center;padding:8px 4px 0;line-height:1.3}#desc b,#desc small{display:block}#desc b{font-weight:900}#desc small{font-size:14px;color:var(--lemon)}
+#lv .box{position:relative;margin-top:96px}#por{position:absolute;right:14px;top:-104px;height:170px;pointer-events:none}#lvt{padding-right:130px;min-height:46px}#cards{position:relative}.rp{float:right;height:130px;margin:-46px -6px 0 8px}
+#avs .add{border:2px dashed var(--sky);place-items:center;grid-template-rows:1fr}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.box h2{font-size:28px;margin-bottom:10px}.box input[type=text]{width:100%;height:46px;border-radius:12px;border:2px solid var(--sky);background:#0d2f33;padding:0 12px;user-select:text;-webkit-user-select:text}
+.box label{display:block;font-weight:900;margin-top:10px}.box p{margin:8px 0;font-size:15px}
+#prev{height:210px;display:grid;place-items:center;border-radius:16px;background:repeating-conic-gradient(#356f73 0 25%,#2a6064 0 50%) 0/24px 24px}#prev canvas{height:200px;max-width:100%;object-fit:contain}
+.card{width:100%;display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;text-align:left;background:#0d2f33;border-radius:18px;padding:12px;margin-top:10px;min-height:84px;animation:in .22s backwards}
+.card.sr{background:linear-gradient(120deg,#0d5f8a,#0d2f33);box-shadow:0 0 0 2px #6fd3ff,0 0 18px #6fd3ff88}.card.ssr{background:linear-gradient(120deg,#c2367c,#d9822b);box-shadow:0 0 0 3px #ffe663,0 0 26px #ffcf4a}.card b i{font-style:normal;background:#ffe663;color:#4a1030;border-radius:8px;padding:1px 8px;margin-left:8px;font-size:13px}.reel{height:84px;margin-top:10px;border-radius:18px;background:#0d2f33;display:grid;place-items:center;box-shadow:inset 0 14px 16px #0009,inset 0 -14px 16px #0009}.card.pop{animation:pp .3s}@keyframes pp{0%{transform:scale(1.18);filter:brightness(2.4)}}
+.card.evo{background:linear-gradient(120deg,#8a5a00,#c9412f)}.card b{display:block;font-size:17px;font-weight:900}.card small{font-size:14px;line-height:1.35;display:block}.card em{font-style:normal;color:var(--lemon);font-size:13px;margin-left:6px}
+@keyframes in{from{transform:translateY(24px);opacity:0}}
+#own{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#own div{background:#0d2f33;border-radius:10px;padding:4px 8px;font-size:13px;font-weight:900;display:flex;gap:6px;align-items:center}#own canvas{width:24px;height:24px}
+#lmem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#lmem div{background:#0d2f33;border-radius:12px;border:2px solid;padding:4px;text-align:center;line-height:1.2}#lmem img{height:62px;max-width:100%;object-fit:contain}#lmem b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lmem small{font-size:13px;color:var(--lemon)}#lst{color:var(--sky);font-weight:900}#lenter{display:grid;place-items:center;text-decoration:none}.big:disabled{background:#3d6a6d;color:#c3dada;font-size:17px}#lurl{font-size:14px}
+#mates{position:fixed;right:12px;top:128px;display:grid;gap:5px;width:112px}#mates div{background:#14202bc9;border-left:4px solid;border-radius:8px;padding:2px 8px;font-size:13px;line-height:1.3}#mates b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mates u{display:block;height:5px;background:#0009;border-radius:3px;overflow:hidden}#mates i{display:block;height:100%;background:#7dff9a}#mates .dn{background:#a5162ad9}
+#say,#says{display:none}.mp #say{display:block;position:fixed;right:24px;bottom:calc(126px + env(safe-area-inset-bottom,0px));height:44px;padding:0 14px;border-radius:14px;background:var(--panel);font-weight:900;font-size:14px;pointer-events:auto}.mp #says:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px;position:fixed;right:14px;bottom:calc(178px + env(safe-area-inset-bottom,0px));width:220px;pointer-events:auto}#says button{height:46px;border-radius:12px;background:var(--panel);font-weight:900;font-size:14px}
+.mp #lv{background:#0d2f3340;align-items:end;padding-bottom:10px}.mp #lv .box{padding:12px 14px}.mp #lv .card{min-height:66px;padding:6px 12px;margin-top:6px}.mp #boss{margin-right:14px}#auto{font-size:13px;font-weight:900;color:var(--lemon)}
+.stat{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-weight:900}.stat b{font-variant-numeric:tabular-nums;color:var(--lemon)}
+.shop{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px;font-weight:900}.shop button{min-width:104px;min-height:46px;border-radius:12px;background:var(--lemon);color:var(--deep);font-weight:900}.shop button:disabled{background:#3d6a6d;color:#a8c5c5}.shop small{display:block;font-weight:500;font-size:13px}
+#cred{font-size:13px;text-align:center;margin:8px 0 0}
+</style>
+<div class="scr" id="title"><div class="hd"><h1>インスタンス<br>サバイバー</h1><p>壊れかけのワールドで10分生き残れ</p></div>
+<div id="dock"><div id="avs" aria-label="アバター"></div><div id="desc"></div><button class="big" id="join">ひとりで遊ぶ</button><button class="sub" id="coop">みんなで遊ぶ（協力プレイ）</button><div class="two"><button class="sub" id="shopB">強化ショップ</button><button class="sub" id="howB">遊び方</button></div><p id="cred"></p></div></div>
+
+<div class="scr" id="lob" hidden><div class="box"><h2>みんなで遊ぶ</h2>
+<label for="lurl" style="margin-top:0">招待リンク</label><input type="text" id="lurl" readonly>
+<div class="two"><button class="sub" id="lcp">リンクをコピー</button><button class="sub" id="lsend">リンクを送る</button></div>
+<div id="lout"><p>友達にリンクを送って、あなたも同じ部屋に入ってください。ログインはいりません。</p><a class="big" id="lenter" target="_blank" rel="noopener">この部屋に入る</a></div>
+<div id="lin"><label for="nm">ニックネーム</label><input type="text" id="nm" maxlength="10" autocomplete="off" placeholder="みんなに見える名前"><p id="lst" role="status"></p><div id="lmem"></div><button class="big" id="lgo"></button></div>
+<button class="sub" id="lx">もどる</button></div></div>
+<div id="cin" hidden><div></div><img id="cuti" alt=""><b id="cutn" class="d"></b></div>
+<div class="scr" id="edit" hidden><div class="box"><h2>自分の絵を追加</h2><div id="prev"></div>
+<button class="sub" id="cut">背景を消す</button>
+<label for="an">名前（ネームプレートに表示）</label><input type="text" id="an" maxlength="12" autocomplete="off">
+<label for="ac">作者クレジット（必要な場合）</label><input type="text" id="ac" maxlength="40" autocomplete="off" placeholder="例：3Dモデル作成者 〇〇">
+<p>画像はこの端末の中だけに保存され、送信されません。自分で描いた絵か、使う許可のある画像を選んでください。</p>
+<button class="big" id="addOk">このアバターを使う</button><button class="sub" id="addNo">やめる</button></div></div>
+<div class="scr" id="lv" hidden><div class="box"><img id="por" alt=""><span id="auto" hidden></span><h2 id="lvt">レベルアップ！</h2><div id="cards"></div><button class="sub" id="reroll"></button></div></div>
+<div class="scr" id="menu" hidden><div class="box"><h2 id="mt">メニュー</h2><div id="mb"></div><button class="big" id="mok"></button><button class="sub" id="msub"></button></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="art.js"></script>
+<script src="chars.js"></script>
+<script src="world.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
