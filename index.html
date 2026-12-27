@@ -296,7 +296,7 @@ function raceTick(dt){const r=S.race;if(!r)return;r.left-=dt;const s=Math.ceil(r
 $('close').onclick=()=>$('result').hidden=true;
 
 let send=()=>{},status='solo',host='solo';
-const NET={room:'オンライン。同じページを開いている人と自動でつながります',mqtt:'オンライン。同じリンクを開いた人と自動でつながります',solo:'いまはソロで遊べます（この開き方では他の人とつながりません）'};
+const NET={wait:'仲間とつなぐ準備をしています…',lost:'通信がつながりません。ソロで遊びながら自動で再接続します',room:'オンライン。同じページを開いている人と自動でつながります',mqtt:'オンライン。同じリンクを開いた人と自動でつながります',solo:'いまはソロで遊べます（この開き方では他の人とつながりません）'};
 const net=s=>{status=s;$('net').textContent=NET[s];ui()};
 async function viaClaude(){const room=await window.claude.use('room');if(!room)return net('solo');
  const fail=()=>{hear([]);net('solo')};
@@ -308,13 +308,15 @@ function viaBroker(){ // claude.ai の外に置いたとき：リンクの #合�
  addEventListener('hashchange',()=>location.reload());
  const id=R().toString(36).slice(2,12),base='hanabi-pachi-v1/'+location.hash.slice(1)+'/',all=new Map();host='link';
  const push=()=>hear([...all].map(([id,v])=>({id,d:v.d})));
- const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';sc.onerror=()=>net('solo');
- sc.onload=()=>{const m=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'hp'+id,reconnectPeriod:3000});
-  m.on('connect',()=>{m.subscribe(base+'+');net('mqtt')});m.on('close',()=>net('solo'));
-  m.on('message',(t,b)=>{const k=t.slice(base.length);if(k===id||b.length>2000||all.size>30&&!all.has(k))return;try{const d=JSON.parse(b);if(d&&typeof d==='object')all.set(k,{d,t:Date.now()});push()}catch{}});
-  send=()=>{if(m.connected)m.publish(base+id,JSON.stringify(mine()))};
+ // 複数の中継サーバーへ同時につなぎ、どれか1つでも共通なら集まれる
+ const HUBS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
+ const start=()=>{let z=0;const ms=HUBS.map((u,i)=>{const m=mqtt.connect(u,{clientId:'hp'+id+i,reconnectPeriod:4000,connectTimeout:10000}),st=()=>net(ms.some(x=>x.connected)?'mqtt':'lost');
+   m.on('connect',()=>{m.subscribe(base+'+');net('mqtt')});m.on('close',()=>setTimeout(st));m.on('error',()=>{});
+   m.on('message',(t,b)=>{const k=t.slice(base.length);if(k===id||b.length>2000||all.size>30&&!all.has(k))return;try{const d=JSON.parse(b);if(!d||typeof d!=='object'||!(d.z>(all.get(k)?.d.z||0)))return;all.set(k,{d,t:Date.now()});push()}catch{}});return m});
+  send=()=>{const s=JSON.stringify({...mine(),z:++z});for(const m of ms)if(m.connected)m.publish(base+id,s)};
   setInterval(()=>{let ch=0;for(const[k,v]of all)if(Date.now()-v.t>9000){all.delete(k);ch=1}if(ch)push()},2000)};
- document.head.append(sc)}
+ const load=(l)=>{const sc=document.createElement('script');sc.src=l[0];sc.onload=start;sc.onerror=()=>l[1]?load(l.slice(1)):net('lost');document.head.append(sc)};
+ net('wait');load(['mqtt.min.js','https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'])}
 const PUB='https://ryuuto03201-ai.github.io/hanabi-pachinko/',code=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),v=>(v%36).toString(36)).join('');
 let invite='';const link=()=>host==='claude'?(invite=invite||PUB+'#'+code()):location.href;
 const openInvite=()=>{const out=host==='claude';$('iLink').hidden=host==='solo';$('iSolo').hidden=host!=='solo';$('sendUrl').hidden=out;$('enter').hidden=$('iOut').hidden=!out;$('copyUrl').classList.toggle('q',!out);$('url').value=link();if(out)$('enter').href=link();$('iMsg').textContent='';$('invite').hidden=false};
@@ -328,7 +330,7 @@ if(window.claude?.use){host='claude';viaClaude().catch(()=>net('solo'))}else if(
 
 /* ---------- 画面の部品 ---------- */
 function ui(){const l=[{n:S.name||'あなた',b:S.balls,m:mode(),q:S.rs,me:1},...peers].sort((a,b)=>S.race?b.q-a.q:b.b-a.b);
- $('peers').replaceChildren(...l.map((p,i)=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),m=document.createElement('i');b.textContent=(i+1)+'. '+p.n+(p.me?'（あなた）':'');s.textContent=(S.race?'+'+p.q.toLocaleString():p.b.toLocaleString());m.textContent=p.m;if(p.m)d.className='hot';d.append(b,s,m);return d}),...(peers.length?[]:[Object.assign(document.createElement('div'),{textContent:status==='solo'?'ソロでプレイ中':'仲間を待っています',style:'font-size:14px;align-content:center'})]));
+ $('peers').replaceChildren(...l.map((p,i)=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),m=document.createElement('i');b.textContent=(i+1)+'. '+p.n+(p.me?'（あなた）':'');s.textContent=(S.race?'+'+p.q.toLocaleString():p.b.toLocaleString());m.textContent=p.m;if(p.m)d.className='hot';d.append(b,s,m);return d}),...(peers.length?[]:[Object.assign(document.createElement('div'),{textContent:status==='solo'||status==='lost'?'ソロでプレイ中':status==='wait'?'接続中…':'仲間を待っています',style:'font-size:14px;align-content:center'})]));
  const t=total(),g=goal();$('fill').style.width=S.fever>0?S.fever*5+'%':Math.min(100,t/g*100)+'%';$('gtxt').textContent=S.fever>0?`全員フィーバー中 ${Math.ceil(S.fever)}秒`:`みんなの花火ゲージ ${t}/${g}`;
  $('race').textContent=S.race?(S.race.left>0?`残り ${Math.floor(Math.min(180,Math.ceil(S.race.left))/60)}:${String(Math.min(180,Math.ceil(S.race.left))%60).padStart(2,'0')}`:'集計中'):'3分レース'}
 function aim(v){S.power=v;$('pow').value=v;$('L').classList.toggle('on',v<70);$('R').classList.toggle('on',v>=70)}
