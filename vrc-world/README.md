@@ -15,6 +15,8 @@
 2. VCC に <https://vpm.kwxxw.net/index.json> をリポジトリとして追加し、Manage Project で **YamaPlayer** を追加
 3. プロジェクトを開き、Package Manager(Unity Registry)に **Post Processing** がなければインストール
 4. `ChillArcade.unitypackage` をダブルクリックして Import
+   - 開けない・反応しないときは、Unity の Assets > Import Package > Custom Package… から選ぶ
+   - それでもだめなら `ChillArcade_manual.zip` を展開し、中の `ChillArcade` フォルダと `ChillArcade.meta` を、プロジェクトの `Assets` フォルダへエクスプローラーでコピーする(中身は同じ)
 5. Unity 上部メニュー **ChillArcade > 1. ワールドを作成**
    - 部屋・ライト・YamaPlayer・鏡・椅子・雨・スポーン地点まで自動で配置されます
 6. 筐体を並べる(下記)
