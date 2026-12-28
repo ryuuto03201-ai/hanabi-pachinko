@@ -151,7 +151,8 @@ class G:
         for m in s.mats: me.materials.append(bmat(m))
         o=bpy.data.objects.new(s.name,me); bpy.context.scene.collection.objects.link(o); s.o=o; return o
 
-COL=[]   # 当たり判定(箱) x0,x1,y0,y1,z0,z1
+COL=[]   # 当たり判定(箱)。床・壁・大きな家具だけ。植木鉢や小物には付けない
+# x0,x1,y0,y1,z0,z1
 def col(*b): COL.append(b)
 def hole_floor(g,m,x0,x1,y0,y1,z0,z1,h):
     a,b,c,d=h
@@ -259,7 +260,7 @@ sc.box('Wood',cx-2.5,cx+2.5,Y1-.48,Y1-.06,.12,.46,.014,2)
 for i in range(4): x=cx-2.46+i*1.235; sc.box('WoodDark',x,x+1.215,Y1-.492,Y1-.478,.15,.43,.004,1)
 for x in(cx-2.2,cx+2.2): sc.box('Black',x-.03,x+.03,Y1-.40,Y1-.12,0,.12)
 for x in(cx-2.05,cx+2.05): sc.box('Black',x-.11,x+.11,Y1-.36,Y1-.14,.46,.62,.012,2)
-col(cx-2.5,cx+2.5,Y1-.48,Y1,0,.46); col(x0-.05,x1+.05,Y1-.1,Y1,.46,z1)
+col(cx-2.5,cx+2.5,Y1-.48,Y1,0,.46)
 gl=G('Glow_Screen')
 for r in ((x0-.02,x0,z0,z1),(x1,x1+.02,z0,z1)): gl.box('Cove',r[0],r[1],Y1-.045,Y1-.01,r[2],r[3])
 
@@ -361,7 +362,6 @@ def plant(n,x,y,h,cnt,L,seed,m='Leaf'):
         t=i*2.4; hh=q.uniform(.25,1)*h; tip=(x+.10*math.cos(t)*(1.4-hh/h),y+.10*math.sin(t)*(1.4-hh/h),.33+hh)
         g.tube('Leaf',[(x+.03*math.cos(t),y+.03*math.sin(t),.3),tip],.006,5)
         g.leaf(m,tip,t,L*q.uniform(.75,1.1),L*q.uniform(.16,.22),q.uniform(.2,.9),q.uniform(.35,.8))
-    col(x-.18,x+.18,y-.18,y+.18,0,.6)
 plant('Plant_Window',-7.45,4.75,1.05,26,.52,1); plant('Plant_Nook',-5.0,-5.12,.75,18,.40,2,'LeafPale'); plant('Plant_Door',6.45,-5.05,.95,24,.46,3); plant('Plant_Lounge',.95,4.95,.95,22,.46,4)
 
 SLOTS=[]
