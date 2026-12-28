@@ -55,7 +55,7 @@ PC 向けです。Quest 対応には、マテリアルをモバイル用シェ�
 ```
 python3 source/textures.py   # テクスチャと雨音
 python3 source/build.py      # FBX と layout.json
-python3 source/package.py    # unitypackage
+python3 ../.claude/skills/unity-package/unitypackage.py pack Assets/ChillArcade -o ChillArcade.unitypackage --zip ChillArcade_manual.zip
 ```
 
 モデル・テクスチャ・雨音はすべてこのスクリプトで生成したもので、外部素材は含みません。YamaPlayer は同梱していません。
