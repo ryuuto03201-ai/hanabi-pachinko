@@ -1,0 +1,1287 @@
+{
+ "materials": [
+  {
+   "name": "FloorWood",
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "tex": "WoodFloor",
+   "normal": "WoodFloor_N",
+   "normalScale": 0.6,
+   "tileX": 2.0,
+   "tileY": 2.0,
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Carpet",
+   "color": {
+    "r": 0.27,
+    "g": 0.25,
+    "b": 0.4,
+    "a": 1.0
+   },
+   "tex": "Rug",
+   "normal": "Rug_N",
+   "normalScale": 0.8,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.04,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "WallWarm",
+   "color": {
+    "r": 0.5,
+    "g": 0.41,
+    "b": 0.34,
+    "a": 1.0
+   },
+   "tex": "Plaster",
+   "normal": "Plaster_N",
+   "normalScale": 0.5,
+   "tileX": 2.0,
+   "tileY": 2.0,
+   "metallic": 0.0,
+   "smoothness": 0.08,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "WallNight",
+   "color": {
+    "r": 0.26,
+    "g": 0.25,
+    "b": 0.4,
+    "a": 1.0
+   },
+   "tex": "Plaster",
+   "normal": "Plaster_N",
+   "normalScale": 0.5,
+   "tileX": 2.0,
+   "tileY": 2.0,
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Ceiling",
+   "color": {
+    "r": 0.4,
+    "g": 0.34,
+    "b": 0.3,
+    "a": 1.0
+   },
+   "tex": "Plaster",
+   "normal": "Plaster_N",
+   "normalScale": 0.4,
+   "tileX": 2.0,
+   "tileY": 2.0,
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Wood",
+   "color": {
+    "r": 0.95,
+    "g": 0.85,
+    "b": 0.76,
+    "a": 1.0
+   },
+   "tex": "Wood",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.2,
+   "tileY": 1.2,
+   "metallic": 0.0,
+   "smoothness": 0.32,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "WoodDark",
+   "color": {
+    "r": 0.52,
+    "g": 0.45,
+    "b": 0.4,
+    "a": 1.0
+   },
+   "tex": "Wood",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.2,
+   "tileY": 1.2,
+   "metallic": 0.0,
+   "smoothness": 0.35,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Sofa",
+   "color": {
+    "r": 0.6,
+    "g": 0.52,
+    "b": 0.43,
+    "a": 1.0
+   },
+   "tex": "Fabric",
+   "normal": "Fabric_N",
+   "normalScale": 0.5,
+   "tileX": 0.12,
+   "tileY": 0.12,
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "SofaBase",
+   "color": {
+    "r": 0.3,
+    "g": 0.25,
+    "b": 0.21,
+    "a": 1.0
+   },
+   "tex": "Fabric",
+   "normal": "Fabric_N",
+   "normalScale": 0.5,
+   "tileX": 0.12,
+   "tileY": 0.12,
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "FabTerra",
+   "color": {
+    "r": 0.6,
+    "g": 0.24,
+    "b": 0.13,
+    "a": 1.0
+   },
+   "tex": "Fabric",
+   "normal": "Fabric_N",
+   "normalScale": 0.5,
+   "tileX": 0.12,
+   "tileY": 0.12,
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "FabMustard",
+   "color": {
+    "r": 0.66,
+    "g": 0.42,
+    "b": 0.12,
+    "a": 1.0
+   },
+   "tex": "Fabric",
+   "normal": "Fabric_N",
+   "normalScale": 0.5,
+   "tileX": 0.12,
+   "tileY": 0.12,
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "FabTeal",
+   "color": {
+    "r": 0.08,
+    "g": 0.27,
+    "b": 0.3,
+    "a": 1.0
+   },
+   "tex": "Fabric",
+   "normal": "Fabric_N",
+   "normalScale": 0.5,
+   "tileX": 0.12,
+   "tileY": 0.12,
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Rug",
+   "color": {
+    "r": 0.74,
+    "g": 0.67,
+    "b": 0.57,
+    "a": 1.0
+   },
+   "tex": "Rug",
+   "normal": "Rug_N",
+   "normalScale": 1.0,
+   "tileX": 0.7,
+   "tileY": 0.7,
+   "metallic": 0.0,
+   "smoothness": 0.02,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Black",
+   "color": {
+    "r": 0.025,
+    "g": 0.025,
+    "b": 0.03,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.3,
+   "smoothness": 0.5,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Brass",
+   "color": {
+    "r": 0.8,
+    "g": 0.55,
+    "b": 0.26,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 1,
+   "smoothness": 0.68,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Ceramic",
+   "color": {
+    "r": 0.74,
+    "g": 0.7,
+    "b": 0.64,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.6,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Pot",
+   "color": {
+    "r": 0.42,
+    "g": 0.24,
+    "b": 0.17,
+    "a": 1.0
+   },
+   "tex": "Plaster",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1,
+   "tileY": 1,
+   "metallic": 0.0,
+   "smoothness": 0.15,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Soil",
+   "color": {
+    "r": 0.05,
+    "g": 0.035,
+    "b": 0.025,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Leaf",
+   "color": {
+    "r": 0.065,
+    "g": 0.17,
+    "b": 0.07,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.35,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "LeafPale",
+   "color": {
+    "r": 0.16,
+    "g": 0.27,
+    "b": 0.12,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.35,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Book0",
+   "color": {
+    "r": 0.45,
+    "g": 0.16,
+    "b": 0.12,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Book1",
+   "color": {
+    "r": 0.12,
+    "g": 0.22,
+    "b": 0.3,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Book2",
+   "color": {
+    "r": 0.62,
+    "g": 0.54,
+    "b": 0.4,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Book3",
+   "color": {
+    "r": 0.17,
+    "g": 0.24,
+    "b": 0.17,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Book4",
+   "color": {
+    "r": 0.55,
+    "g": 0.36,
+    "b": 0.13,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Paper",
+   "color": {
+    "r": 0.9,
+    "g": 0.8,
+    "b": 0.65,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": {
+    "r": 1,
+    "g": 0.62,
+    "b": 0.32,
+    "a": 1
+   },
+   "emissionStrength": 1.25,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Bulb",
+   "color": {
+    "r": 1,
+    "g": 0.9,
+    "b": 0.7,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 1,
+    "g": 0.6,
+    "b": 0.27,
+    "a": 1
+   },
+   "emissionStrength": 9,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Cove",
+   "color": {
+    "r": 1,
+    "g": 0.9,
+    "b": 0.7,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 1,
+    "g": 0.5,
+    "b": 0.2,
+    "a": 1
+   },
+   "emissionStrength": 16,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "LedNight",
+   "color": {
+    "r": 0.6,
+    "g": 0.6,
+    "b": 1,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 0.4,
+    "g": 0.36,
+    "b": 1,
+    "a": 1
+   },
+   "emissionStrength": 9,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "NeonMoon",
+   "color": {
+    "r": 1,
+    "g": 0.9,
+    "b": 0.7,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 1,
+    "g": 0.7,
+    "b": 0.34,
+    "a": 1
+   },
+   "emissionStrength": 5.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "NeonWave",
+   "color": {
+    "r": 0.6,
+    "g": 0.9,
+    "b": 1,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 0.16,
+    "g": 0.62,
+    "b": 1,
+    "a": 1
+   },
+   "emissionStrength": 4.0,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "Beacon",
+   "color": {
+    "r": 1,
+    "g": 0.1,
+    "b": 0.1,
+    "a": 1.0
+   },
+   "tex": "",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.0,
+   "tileY": 1.0,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 1,
+    "g": 0.06,
+    "b": 0.04,
+    "a": 1
+   },
+   "emissionStrength": 4,
+   "mode": "opaque",
+   "alpha": 1.0
+  },
+  {
+   "name": "CityA",
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "tex": "CityA",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 32,
+   "tileY": 64,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "unlit",
+   "alpha": 1.0
+  },
+  {
+   "name": "CityB",
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "tex": "CityB",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 32,
+   "tileY": 64,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "unlit",
+   "alpha": 1.0
+  },
+  {
+   "name": "NightSky",
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "tex": "NightSky",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1,
+   "tileY": 1,
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "unlit",
+   "alpha": 1.0
+  },
+  {
+   "name": "WindowGlass",
+   "color": {
+    "r": 0.62,
+    "g": 0.7,
+    "b": 0.85,
+    "a": 1.0
+   },
+   "tex": "RainGlass",
+   "normal": "",
+   "normalScale": 0.0,
+   "tileX": 1.6,
+   "tileY": 1.6,
+   "metallic": 0.0,
+   "smoothness": 0.9,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1
+   },
+   "emissionStrength": 0.0,
+   "mode": "fade",
+   "alpha": 1.0
+  }
+ ],
+ "lights": [
+  {
+   "name": "Pit",
+   "pos": {
+    "x": -3,
+    "y": 2.2,
+    "z": 0.8
+   },
+   "color": {
+    "r": 1,
+    "g": 0.78,
+    "b": 0.58,
+    "a": 1
+   },
+   "range": 8,
+   "intensity": 0.915
+  },
+  {
+   "name": "Table",
+   "pos": {
+    "x": -2.7,
+    "y": 0.35,
+    "z": 0.95
+   },
+   "color": {
+    "r": 1,
+    "g": 0.68,
+    "b": 0.42,
+    "a": 1
+   },
+   "range": 3.5,
+   "intensity": 0.428
+  },
+  {
+   "name": "NookLantern",
+   "pos": {
+    "x": -7.0,
+    "y": 2.15,
+    "z": -4.55
+   },
+   "color": {
+    "r": 1,
+    "g": 0.75,
+    "b": 0.52,
+    "a": 1
+   },
+   "range": 6,
+   "intensity": 0.654
+  },
+  {
+   "name": "CounterL",
+   "pos": {
+    "x": 1.3,
+    "y": 1.93,
+    "z": -4.84
+   },
+   "color": {
+    "r": 1,
+    "g": 0.76,
+    "b": 0.54,
+    "a": 1
+   },
+   "range": 5,
+   "intensity": 0.486
+  },
+  {
+   "name": "CounterR",
+   "pos": {
+    "x": 2.6,
+    "y": 1.93,
+    "z": -4.84
+   },
+   "color": {
+    "r": 1,
+    "g": 0.76,
+    "b": 0.54,
+    "a": 1
+   },
+   "range": 5,
+   "intensity": 0.486
+  },
+  {
+   "name": "Entrance",
+   "pos": {
+    "x": 5.2,
+    "y": 2.6,
+    "z": -3.9
+   },
+   "color": {
+    "r": 1,
+    "g": 0.78,
+    "b": 0.6,
+    "a": 1
+   },
+   "range": 7,
+   "intensity": 0.549
+  },
+  {
+   "name": "ArcadeN",
+   "pos": {
+    "x": 4.8,
+    "y": 2.4,
+    "z": 3.0
+   },
+   "color": {
+    "r": 0.66,
+    "g": 0.6,
+    "b": 1,
+    "a": 1
+   },
+   "range": 7,
+   "intensity": 0.694
+  },
+  {
+   "name": "ArcadeE",
+   "pos": {
+    "x": 6.9,
+    "y": 2.4,
+    "z": 0.4
+   },
+   "color": {
+    "r": 0.66,
+    "g": 0.6,
+    "b": 1,
+    "a": 1
+   },
+   "range": 7,
+   "intensity": 0.694
+  },
+  {
+   "name": "WindowMoon",
+   "pos": {
+    "x": -7.4,
+    "y": 2.6,
+    "z": 1.2
+   },
+   "color": {
+    "r": 0.6,
+    "g": 0.72,
+    "b": 1,
+    "a": 1
+   },
+   "range": 6,
+   "intensity": 0.262
+  }
+ ],
+ "seats": [
+  {
+   "pos": {
+    "x": -5.74,
+    "y": 0.05,
+    "z": -0.2
+   },
+   "yaw": 90.0
+  },
+  {
+   "pos": {
+    "x": -5.74,
+    "y": 0.05,
+    "z": 0.9
+   },
+   "yaw": 90.0
+  },
+  {
+   "pos": {
+    "x": -5.74,
+    "y": 0.05,
+    "z": 2.0
+   },
+   "yaw": 90.0
+  },
+  {
+   "pos": {
+    "x": -4.3,
+    "y": 0.05,
+    "z": -1.14
+   },
+   "yaw": 0.0
+  },
+  {
+   "pos": {
+    "x": -3.0,
+    "y": 0.05,
+    "z": -1.14
+   },
+   "yaw": 0.0
+  },
+  {
+   "pos": {
+    "x": -1.7,
+    "y": 0.05,
+    "z": -1.14
+   },
+   "yaw": 0.0
+  },
+  {
+   "pos": {
+    "x": -0.26,
+    "y": 0.05,
+    "z": -0.2
+   },
+   "yaw": -90.0
+  },
+  {
+   "pos": {
+    "x": -0.26,
+    "y": 0.05,
+    "z": 0.95
+   },
+   "yaw": -90.0
+  },
+  {
+   "pos": {
+    "x": -6.0962,
+    "y": 0.36,
+    "z": -3.4309
+   },
+   "yaw": -67.56
+  },
+  {
+   "pos": {
+    "x": -5.6851,
+    "y": 0.36,
+    "z": -4.5844
+   },
+   "yaw": -44.65
+  },
+  {
+   "pos": {
+    "x": -7.5,
+    "y": 0.47,
+    "z": -3.1
+   },
+   "yaw": 90.0
+  }
+ ],
+ "slots": [
+  {
+   "pos": {
+    "x": 8.36,
+    "y": 0,
+    "z": -2.55
+   },
+   "yaw": -90.0
+  },
+  {
+   "pos": {
+    "x": 8.36,
+    "y": 0,
+    "z": -1.05
+   },
+   "yaw": -90.0
+  },
+  {
+   "pos": {
+    "x": 8.36,
+    "y": 0,
+    "z": 0.45
+   },
+   "yaw": -90.0
+  },
+  {
+   "pos": {
+    "x": 8.36,
+    "y": 0,
+    "z": 1.95
+   },
+   "yaw": -90.0
+  },
+  {
+   "pos": {
+    "x": 8.36,
+    "y": 0,
+    "z": 3.45
+   },
+   "yaw": -90.0
+  },
+  {
+   "pos": {
+    "x": 3.15,
+    "y": 0,
+    "z": 4.86
+   },
+   "yaw": 180.0
+  },
+  {
+   "pos": {
+    "x": 4.75,
+    "y": 0,
+    "z": 4.86
+   },
+   "yaw": 180.0
+  },
+  {
+   "pos": {
+    "x": 6.35,
+    "y": 0,
+    "z": 4.86
+   },
+   "yaw": 180.0
+  }
+ ],
+ "slotSize": {
+  "x": 1.2,
+  "y": 2.1,
+  "z": 1.1
+ },
+ "spawn": {
+  "pos": {
+   "x": 5.4,
+   "y": 0.02,
+   "z": -4.1
+  },
+  "yaw": -28.81
+ },
+ "screen": {
+  "pos": {
+   "x": -3.0,
+   "y": 1.95,
+   "z": 5.36
+  },
+  "yaw": 0,
+  "scale": 1.7
+ },
+ "mirror": {
+  "pos": {
+   "x": -2.6,
+   "y": 1.32,
+   "z": -5.42
+  },
+  "yaw": 180,
+  "width": 4.0,
+  "height": 2.3
+ },
+ "panels": [
+  {
+   "id": "mirror",
+   "pos": {
+    "x": -0.18,
+    "y": 1.25,
+    "z": -5.47
+   },
+   "yaw": 0
+  },
+  {
+   "id": "light",
+   "pos": {
+    "x": 4.35,
+    "y": 1.32,
+    "z": -5.47
+   },
+   "yaw": 0
+  },
+  {
+   "id": "rain",
+   "pos": {
+    "x": 4.35,
+    "y": 1.12,
+    "z": -5.47
+   },
+   "yaw": 0
+  }
+ ],
+ "roomMin": {
+  "x": -8.0,
+  "y": -0.42,
+  "z": -5.5
+ },
+ "roomMax": {
+  "x": 9.0,
+  "y": 3.6,
+  "z": 5.5
+ },
+ "pitMin": {
+  "x": -6.4,
+  "y": -0.42,
+  "z": -1.8
+ },
+ "pitMax": {
+  "x": 0.4,
+  "y": 0,
+  "z": 3.4
+ }
+}

@@ -1,0 +1,57 @@
+# ChillArcade(VRChat ワールド)
+
+雨の夜、高層階の一室。サンクンリビングの大画面と、筐体を並べるゲームコーナーがある、チルなワールドです。
+
+![入口から](preview/spawn.jpg)
+![リビング](preview/lounge.jpg)
+
+セットアップスクリプトは Unity 実機では未検証です(コンパイル確認のみ)。エラーが出たら Console の赤い文字を確認してください。
+
+画像は Blender でのレンダリングです。Unity / VRChat 上の明るさや色味は多少変わります。画像内のゲーム機は大きさ確認用の仮の箱で、ワールドには含まれません。
+
+## 作り方
+
+1. VCC(VRChat Creator Companion)で **World プロジェクト**(Unity 2022.3)を新規作成
+2. VCC に <https://vpm.kwxxw.net/index.json> をリポジトリとして追加し、Manage Project で **YamaPlayer** を追加
+3. プロジェクトを開き、Package Manager(Unity Registry)に **Post Processing** がなければインストール
+4. `ChillArcade.unitypackage` をダブルクリックして Import
+5. Unity 上部メニュー **ChillArcade > 1. ワールドを作成**
+   - 部屋・ライト・YamaPlayer・鏡・椅子・雨・スポーン地点まで自動で配置されます
+6. 筐体を並べる(下記)
+7. **ChillArcade > 2. ライトを焼き込む**。終わるまでは真っ暗に近い見た目です
+8. VRChat SDK の Control Panel からアップロード(レイヤー設定の警告が出たら Setup Layers などのボタンで直す)
+
+「1. ワールドを作成」をやり直しても、既存のシーンは上書きせず別名で保存します。
+
+## 筐体の置き方
+
+ゲームコーナーに **8 台ぶんのスロット**があります(右の壁に 5、奥の壁に 3)。1 台ぶんは幅 1.2m × 奥行 1.1m × 高さ 2.1m です。
+
+- 筐体を選んで **ChillArcade > 選択した筐体を空きスロットに並べる** を押すと、空いているスロットに順に入ります(複数選択可)
+- 水色の半透明の箱は目安です。床の小さな板がある側が正面。アップロード後のワールドには出ません
+- 逆向きに置かれたら、筐体の Rotation Y を 180 に
+- 動かない筐体は Static にしてから焼き込むと影がなじみます。ギミックで動く部分は Static にしないでください
+- スロットは自由に動かして構いません
+
+## ワールドの中身
+
+| 場所 | 内容 |
+|---|---|
+| リビング | YamaPlayer(約 4.5m × 2.6m)、座れるソファ 8 席 |
+| 窓辺 | ビーズソファ 2、窓際ベンチ 1、夜景と雨 |
+| 南側 | 鏡(最初はオフ)、カウンター、本棚 |
+| ボタン | 鏡 / 明るさ 3 段階 / 雨音。どれも押した本人にだけ反映 |
+
+PC 向けです。Quest 対応には、マテリアルをモバイル用シェーダーに変えるなどの作業が別途必要です。
+
+## モデルを変更したいとき
+
+`source/build.py` が部屋の形・色・ライトの元データです(`pip install bpy numpy scipy pillow` と ffmpeg が必要)。
+
+```
+python3 source/textures.py   # テクスチャと雨音
+python3 source/build.py      # FBX と layout.json
+python3 source/package.py    # unitypackage
+```
+
+モデル・テクスチャ・雨音はすべてこのスクリプトで生成したもので、外部素材は含みません。YamaPlayer は同梱していません。
