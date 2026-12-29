@@ -21,13 +21,13 @@ public static class ChillArcadeSetup
     const string YamaPlayerGuid = "0ca92d0fbf2bf3944bfeef01f4977da5";
     const string YamaPlayerName = "YamaPlayer";
     const string SlotsRoot = "MachineSlots (筐体スロット)";
-    const string GuideName = "Guide (公開時は消えます)";
+    const string GuideName = "Guide (公開時は消えます)";   // 旧版が置いていた目安の箱。見つけたら消す
     const int PostLayer = 22;
 
     [Serializable] class Layout
     {
         public Mat[] materials; public Lamp[] lights; public Place[] seats; public Place[] slots; public Panel[] panels;
-        public Vector3 slotSize, roomMin, roomMax, pitMin, pitMax, arcadeMin, arcadeMax, arcadeProbe;
+        public Vector3 roomMin, roomMax, pitMin, pitMax, arcadeMin, arcadeMax, arcadeProbe;
         public Place spawn; public ScreenInfo screen; public MirrorInfo mirror;
     }
     [Serializable] class Mat
@@ -225,7 +225,8 @@ public static class ChillArcadeSetup
             EditorUtility.DisplayDialog("ChillArcade", "このシーンに筐体スロットがありません。", "OK");
             return;
         }
-        List<Transform> free = root.transform.Cast<Transform>().Where(s => s.Cast<Transform>().All(c => c.name == GuideName)).ToList();
+        RemoveOldGuides(root.transform);
+        List<Transform> free = root.transform.Cast<Transform>().Where(s => s.childCount == 0).ToList();
         int placed = 0, skipped = 0;
         foreach (GameObject picked in Selection.gameObjects)
         {
@@ -244,17 +245,20 @@ public static class ChillArcadeSetup
             machine.transform.localPosition = Vector3.zero;
             machine.transform.localRotation = Quaternion.identity;
             PrefabUtility.RecordPrefabInstancePropertyModifications(machine.transform);
-            Transform guide = slot.Find(GuideName);
-            if (guide != null)
-            {
-                Undo.RecordObject(guide.gameObject, "筐体を配置");
-                guide.gameObject.SetActive(false);
-            }
         }
         if (placed == 0 && skipped == 0)
             EditorUtility.DisplayDialog("ChillArcade", "Hierarchy か Project で筐体(prefab)を選んでから押してください。", "OK");
         else if (skipped > 0)
             EditorUtility.DisplayDialog("ChillArcade", "空きスロットが足りず、" + skipped + " 台は置けませんでした。", "OK");
+    }
+
+    [MenuItem("ChillArcade/仮の筐体(水色の箱)を消す", priority = 22)]
+    static void RemoveGuidesMenu()
+    {
+        GameObject root = SceneManager.GetActiveScene().GetRootGameObjects().FirstOrDefault(g => g.name == SlotsRoot);
+        int n = root == null ? 0 : RemoveOldGuides(root.transform);
+        if (n > 0) EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog("ChillArcade", n > 0 ? n + " 個消しました。シーンを保存してください。" : "消すものはありませんでした。", "OK");
     }
 
     static void Progress(string text, float t) { EditorUtility.DisplayProgressBar("ChillArcade", text, t); }
@@ -346,6 +350,32 @@ public static class ChillArcadeSetup
         m.SetInt("_ZWrite", 0);
         m.EnableKeyword("_ALPHABLEND_ON");
         m.renderQueue = (int)RenderQueue.Transparent;
+    }
+
+    /// <summary>パッケージの上書きインポートでモデルとマテリアルの対応が外れていたら、付け直す。</summary>
+    [InitializeOnLoadMethod]
+    static void RelinkOnLoad() { EditorApplication.delayCall += RelinkMaterials; }
+
+    class RelinkOnImport : AssetPostprocessor
+    {
+        static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
+        {
+            if (imported.Any(p => p.EndsWith("/ChillArcadeRoom.fbx"))) EditorApplication.delayCall += RelinkMaterials;
+        }
+    }
+
+    static void RelinkMaterials()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || !AssetDatabase.IsValidFolder(Root + "/Generated")) return;
+        ModelImporter imp = AssetImporter.GetAtPath(Root + "/Models/ChillArcadeRoom.fbx") as ModelImporter;
+        if (imp == null || imp.GetExternalObjectMap().Count > 0) return;
+        Dictionary<string, Material> mats = new Dictionary<string, Material>();
+        foreach (Mat d in LoadLayout().materials)
+        {
+            Material m = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Generated/" + d.name + ".mat");
+            if (m != null) mats[d.name] = m;
+        }
+        if (mats.Count > 0) ImportModel(mats);
     }
 
     static GameObject ImportModel(Dictionary<string, Material> mats)
@@ -490,9 +520,7 @@ public static class ChillArcadeSetup
     {
         GameObject existing = SceneManager.GetActiveScene().GetRootGameObjects().FirstOrDefault(g => g.name == SlotsRoot);
         Transform root = existing != null ? existing.transform : New(SlotsRoot, null, Vector3.zero, 0).transform;
-        Material mat = SaveMaterial("SlotGuide", Shader.Find("Standard"));
-        MakeFade(mat);
-        mat.SetColor("_Color", new Color(.4f, .8f, 1f, .18f));
+        RemoveOldGuides(root);
         for (int i = 0; i < data.slots.Length; i++)
         {
             string name = "Slot_" + (i + 1).ToString("00");
@@ -503,25 +531,17 @@ public static class ChillArcadeSetup
                 old.localRotation = Quaternion.Euler(0, data.slots[i].yaw, 0);
                 continue;
             }
-            Transform slot = New(name, root, data.slots[i].pos, data.slots[i].yaw).transform;
-            Transform guide = New(GuideName, slot, Vector3.zero, 0).transform;
-            guide.gameObject.tag = "EditorOnly";
-            Vector3 s = data.slotSize;
-            GuideCube(guide, mat, new Vector3(0, s.y / 2 + .01f, 0), s);
-            GuideCube(guide, mat, new Vector3(0, .03f, s.z / 2 + .13f), new Vector3(.3f, .04f, .24f));   // 正面(遊ぶ人側)の目印
+            New(name, root, data.slots[i].pos, data.slots[i].yaw);     // 目印のない空のオブジェクト
         }
     }
 
-    static void GuideCube(Transform parent, Material mat, Vector3 pos, Vector3 size)
+    /// <summary>旧版の水色の箱を消す。自分で中に何か入れてある場合は触らない。</summary>
+    static int RemoveOldGuides(Transform root)
     {
-        GameObject g = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        UnityEngine.Object.DestroyImmediate(g.GetComponent<Collider>());
-        g.name = "Box";
-        g.tag = "EditorOnly";
-        g.transform.SetParent(parent, false);
-        g.transform.localPosition = pos;
-        g.transform.localScale = size;
-        g.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        List<Transform> guides = root.Cast<Transform>().Select(s => s.Find(GuideName))
+            .Where(g => g != null && g.Cast<Transform>().All(c => c.name == "Box" && c.childCount == 0)).ToList();
+        foreach (Transform g in guides) Undo.DestroyObjectImmediate(g.gameObject);
+        return guides.Count;
     }
 
     static GameObject PlaceRain(Layout data)

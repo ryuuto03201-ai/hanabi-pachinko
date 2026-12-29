@@ -463,7 +463,7 @@ layout=dict(
   # Unity の Point Light 減衰 1/(1+25 d^2/r^2) に合わせ、距離 at での明るさが揃うよう W を換算
   lights=[dict(name=l['name'],pos=U(l['pos']),color=rgb(l['color']),range=l['range'],intensity=round(l['w']/(4*pi**3*l.get('at',2.2)**2)*(1+25*l.get('at',2.2)**2/l['range']**2),3)) for l in LIGHTS],
   seats=[dict(pos=U(q['pos']),yaw=yaw(q['dir'])) for q in SEATS], slots=[dict(pos=U(q['pos']),yaw=yaw(q['dir'])) for q in SLOTS],
-  slotSize=dict(x=SLOT[0],y=SLOT[2],z=SLOT[1]), spawn=dict(pos=U(SPAWN['pos']),yaw=yaw(SPAWN['dir'])),
+  spawn=dict(pos=U(SPAWN['pos']),yaw=yaw(SPAWN['dir'])),
   screen=dict(pos=U(SCREEN['pos']),yaw=0,scale=SCREEN['scale']), mirror=dict(pos=U(MIRROR['pos']),yaw=180,width=mw,height=mh),
   panels=[dict(id=p['id'],pos=U(p['pos']),yaw=0) for p in PANELS],
   roomMin=U((X0,Y0,-PD)),roomMax=U((X1,Y1,H)),pitMin=U((a,c,-PD)),pitMax=U((b,d,0)),arcadeMin=U((FA[0],FA[2],0)),arcadeMax=U((FA[1],FA[3],H)),arcadeProbe=U((6.6,0,1.7)))
@@ -480,12 +480,8 @@ if '--render' in sys.argv:
     mm=bpy.data.materials.new('PV_Mirror'); mm.use_nodes=True; p=mm.node_tree.nodes['Principled BSDF']; p.inputs['Metallic'].default_value=1; p.inputs['Roughness'].default_value=0; p.inputs['Base Color'].default_value=(.95,.95,.95,1)
     BM['PV_Mirror']=mm; MATS['PV_Mirror']=dict(MATS['Black'])
     pv=G('PV_Mirror'); y=my-0.0; pv.quad('PV_Mirror',[(mx+mw/2,y,mz-mh/2),(mx-mw/2,y,mz-mh/2),(mx-mw/2,y,mz+mh/2),(mx+mw/2,y,mz+mh/2)]); pv.finish()
-    mat('PV_Screen',(.02,.02,.02),e=(.30,.34,.62),es=.55); mat('PV_Cab',(.16,.16,.20),s=.4); mat('PV_Cab2',(.05,.05,.07),s=.5); mat('PV_Mon',(.02,.02,.02),e=(.25,.65,.9),es=1.6); mat('PV_Mon2',(.02,.02,.02),e=(.95,.4,.6),es=1.5)
+    mat('PV_Screen',(.02,.02,.02),e=(.30,.34,.62),es=.55)
     g=G('PV_Screen'); g.box('PV_Screen',x0,x1,SCREEN['pos'][1]-.01,SCREEN['pos'][1],z0,z1); g.finish()
-    if 'nomachines' not in only:
-        for i,q in enumerate(SLOTS):
-            g=G('PV_Cab%d'%i); g.box('PV_Cab',-.34,.34,-.45,.40,.0,.85,.02,2).box('PV_Cab',-.34,.34,-.05,.40,.85,1.85,.02,2).box('PV_Cab2',-.32,.32,-.42,-.02,.86,.90,.01,1).box('PV_Mon' if i%2 else 'PV_Mon2',-.27,.27,-.06,-.045,1.02,1.45).box('PV_Mon2' if i%2 else 'PV_Mon',-.31,.31,-.14,-.05,1.62,1.80,.01,1)
-            o=g.finish(); o.location=q['pos']; o.rotation_euler=(0,0,math.atan2(q['dir'][1],q['dir'][0])+pi/2)
     W=bpy.data.worlds.new('w'); S.world=W; W.use_nodes=True; W.node_tree.nodes['Background'].inputs[0].default_value=(.004,.005,.010,1)
     S.render.engine='CYCLES'; S.cycles.samples=int(os.environ.get('SPP','96')); S.cycles.use_denoising=True; S.cycles.sample_clamp_indirect=4; S.cycles.max_bounces=7
     S.view_settings.view_transform='Standard'; S.view_settings.exposure=float(os.environ.get('EV','0'))
@@ -494,7 +490,7 @@ if '--render' in sys.argv:
               arcade=((3.0,-2.5,1.65),(11.5,2.4,1.2),19),hall=((18.9,-3.6,1.7),(9,.9,1.1),19),aisle=((7.2,3.6,1.6),(17,2.3,1.35),20),south2=((16.8,2.9,1.65),(9,-5.2,1.2),20),south=((-1.4,.6,1.6),(.1,-5.5,1.35),20),nook=((-3.3,-2.6,1.45),(-7.8,-4.7,1.0),21),top=((6,-17,21),(6,-.6,0),34))
     cm=bpy.data.cameras.new('c'); co_=bpy.data.objects.new('c',cm); S.collection.objects.link(co_); S.camera=co_
     for n,(p,t,l) in cams.items():
-        if [x for x in only if x!='nomachines'] and n not in only: continue
+        if only and n not in only: continue
         co_.location=p; co_.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); cm.lens=l; cm.clip_end=400
         for o in S.objects:
             if o.name in('Struct_Ceiling','Glow_Cove'): o.hide_render=(n=='top')
