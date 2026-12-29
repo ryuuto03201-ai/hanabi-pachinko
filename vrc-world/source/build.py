@@ -9,7 +9,7 @@ random.seed(11); pi=math.pi
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # ---------------------------------------------------------------- 寸法
-X0,X1,Y0,Y1,H=-8.0,9.0,-5.5,5.5,3.6
+X0,X1,Y0,Y1,H=-8.0,20.0,-5.5,5.5,3.6
 PIT=(-6.4,0.4,-1.8,3.4); PD=0.42                 # サンクンリビング
 SCREEN=dict(pos=(-3.0,5.36,1.95),scale=1.7)      # YamaPlayer (素の画面は 2.667 x 1.5)
 MIRROR=dict(pos=(-2.6,-5.42,1.32),size=(4.0,2.3))
@@ -21,7 +21,7 @@ def mat(n,c,tex=None,tile=1.0,m=0.0,s=0.2,e=None,es=0.0,nrm=0.0,mode='opaque',al
     MATS[n]=dict(name=n,color=list(c),tex=tex or '',normal=(tex+'_N') if (tex and nrm) else '',normalScale=nrm,tileX=tile,tileY=tiley or tile,
                  metallic=m,smoothness=s,emission=list(e or (0,0,0)),emissionStrength=es,mode=mode,alpha=alpha)
 mat('FloorWood',(1,1,1),'WoodFloor',2.0,s=.45,nrm=.6)
-mat('Carpet',(.27,.25,.40),'Rug',1.0,s=.04,nrm=.8)
+mat('Carpet',(1,1,1),'ArcadeCarpet',3.2,s=.04,nrm=.7)
 mat('WallWarm',(.50,.41,.34),'Plaster',2.0,s=.08,nrm=.5)
 mat('WallNight',(.26,.25,.40),'Plaster',2.0,s=.12,nrm=.5)
 mat('Ceiling',(.40,.34,.30),'Plaster',2.0,s=.05,nrm=.4)
@@ -47,6 +47,9 @@ mat('Cove',(1,.9,.7),e=(1,.50,.20),es=16)
 mat('LedNight',(.6,.6,1),e=(.40,.36,1),es=9)
 mat('NeonMoon',(1,.9,.7),e=(1,.70,.34),es=5.0)
 mat('NeonWave',(.6,.9,1),e=(.16,.62,1),es=4.0)
+mat('NeonPink',(1,.7,.8),e=(1,.26,.50),es=4.0)
+mat('VendLight',(.9,.95,1),e=(.72,.86,1),es=1.5)
+mat('VendBody',(.62,.64,.68),m=.1,s=.55)
 mat('Beacon',(1,.1,.1),e=(1,.06,.04),es=4)
 mat('CityA',(1,1,1),'CityA',32,tiley=64,mode='unlit')
 mat('CityB',(1,1,1),'CityB',32,tiley=64,mode='unlit')
@@ -154,27 +157,28 @@ class G:
 COL=[]   # 当たり判定(箱)。床・壁・大きな家具だけ。植木鉢や小物には付けない
 # x0,x1,y0,y1,z0,z1
 def col(*b): COL.append(b)
-def hole_floor(g,m,x0,x1,y0,y1,z0,z1,h):
-    a,b,c,d=h
-    for r in ((x0,a,y0,y1),(b,x1,y0,y1),(a,b,y0,c),(a,b,d,y1)): g.box(m,*r,z0,z1); col(*r,z0,z1)
 
 # ---------------------------------------------------------------- 建物
 s=G('Struct_Floor'); AX=1.7   # AX から右がゲームコーナー
 a,b,c,d=PIT
-for r in ((X0,a,Y0,Y1),(b,AX,Y0,Y1),(a,b,Y0,c),(a,b,d,Y1),(AX,X1,Y0,-3.0)): s.box('FloorWood',*r,-.2,0)
-hole_floor(G('tmp'),'FloorWood',X0,X1,Y0,Y1,-.2,0,PIT); OBJ.pop('tmp')
+HX=9.0       # HX から右は南の壁際までカーペット(ゲームホール)
+for r in ((X0,a,Y0,Y1),(b,AX,Y0,Y1),(a,b,Y0,c),(a,b,d,Y1),(AX,HX,Y0,-3.0)): s.box('FloorWood',*r,-.2,0)
+for r in ((X0,a,Y0,Y1),(b,X1,Y0,Y1),(a,b,Y0,c),(a,b,d,Y1)): col(*r,-.2,0)
 s.box('FloorWood',a,b,c,d,-PD-.2,-PD); col(a,b,c,d,-PD-.2,-PD)
-for r in ((a-.02,a,c,d),(b,b+.02,c,d),(a,b,c-.02,c),(a,b,d,d+.02)): s.box('WoodDark',*r,-PD,-.002); col(*r,-PD,-.01)
-G('Struct_FloorArcade').box('Carpet',AX,X1,-3.0,Y1,-.2,0).box('Brass',AX,X1,-3.015,-2.985,-.01,.006).box('Brass',AX-.015,AX+.015,-3,Y1,-.01,.006)
+for r in ((a-.02,a+.008,c+.008,d-.008),(b-.008,b+.02,c+.008,d-.008),(a-.02,b+.02,c-.02,c+.008),(a-.02,b+.02,d-.008,d+.02)): s.box('WoodDark',*r,-PD-.01,-.004)
+FA=(AX,X1,Y0,Y1)
+g=G('Struct_FloorArcade'); g.box('Carpet',AX,HX,-3.0,Y1,-.2,0).box('Carpet',HX,X1,Y0,Y1,-.2,0)
+g.box('Brass',AX+.012,HX-.012,-3.012,-2.988,-.01,.006).box('Brass',AX-.012,AX+.012,-3.012,Y1-.03,-.01,.006).box('Brass',HX-.012,HX+.012,Y0+.03,-2.988,-.01,.006)
 
 w=G('Struct_Walls'); T=.2
-w.box('WallWarm',X0,AX,Y1,Y1+T,0,H); w.box('WallNight',AX,X1+T,Y1,Y1+T,0,H)
-w.box('WallNight',X1,X1+T,Y0,Y1,0,H); w.box('WallWarm',X0,3.4,Y0-T,Y0,0,H); w.box('WallNight',3.4,X1+T,Y0-T,Y0,0,H)
-w.box('WallWarm',X0-T,X0,Y0-T,Y1+T,-.2,.38); w.box('WallWarm',X0-T,X0,Y0-T,Y1+T,3.05,H)
+Z=-.21      # 壁は床より下まで伸ばし、天井に食い込ませて端の面が重ならないようにする
+w.box('WallWarm',X0,AX,Y1,Y1+T,Z,H+.05); w.box('WallNight',AX,X1+T,Y1,Y1+T,Z,H+.05)
+w.box('WallNight',X1,X1+T,Y0,Y1,Z,H+.05); w.box('WallWarm',X0,3.4,Y0-T,Y0,Z,H+.05); w.box('WallNight',3.4,X1+T,Y0-T,Y0,Z,H+.05)
+w.box('WallWarm',X0-T,X0,Y0-T,Y1+T,Z,.38); w.box('WallWarm',X0-T,X0,Y0-T,Y1+T,3.05,H+.05)
 for y in (Y0,Y1): w.box('WallWarm',X0-T,X0,y-.2,y+.2,.38,3.05)
 for r in ((X0,3.4,Y0,Y0+.02),(X0,AX,Y1-.02,Y1)): w.box('WoodDark',*r,0,.09)
 for r in ((X0-T,X1+T,Y1,Y1+T),(X1,X1+T,Y0,Y1),(X0-T,X1+T,Y0-T,Y0),(X0-T,X0,Y0,Y1)): col(*r,-.2,H)
-k=G('Struct_Ceiling'); k.box('Ceiling',X0-T,X1+T,Y0-T,Y1+T,H,H+.15); col(X0-T,X1+T,Y0-T,Y1+T,H,H+.15)
+k=G('Struct_Ceiling'); k.box('Ceiling',X0-T+.02,X1+T-.02,Y0-T+.02,Y1+T-.02,H,H+.15); col(X0-T,X1+T,Y0-T,Y1+T,H,H+.15)
 sx0,sx1,sy0,sy1=-6.7,.7,-2.1,3.7
 k.box('Ceiling',sx0,sx1,sy0,sy1,3.36,3.42)                      # 間接照明の折り下げ天井
 for i in range(9): x=sx0+.35+i*(sx1-sx0-.7)/8; k.box('WoodDark',x-.03,x+.03,sy0+.1,sy1-.1,3.31,3.36)
@@ -182,22 +186,24 @@ cv=G('Glow_Cove')
 for r in ((sx0+.12,sx1-.12,sy0+.12,sy0+.16),(sx0+.12,sx1-.12,sy1-.16,sy1-.12),(sx0+.12,sx0+.16,sy0+.16,sy1-.16),(sx1-.16,sx1-.12,sy0+.16,sy1-.16)): cv.box('Cove',*r,3.42,3.46)
 
 # ---- 窓と夜景
-f=G('Window_Frame'); f.box('WoodDark',X0-.12,X0+.10,Y0,Y1,.38,.43)
-f.box('Black',X0-.12,X0-.04,Y0,Y1,2.97,3.05)
-for i in range(6): y=Y0+.2+i*(Y1-Y0-.4)/5; f.box('Black',X0-.12,X0-.04,y-.03,y+.03,.43,2.97)
+f=G('Window_Frame'); f.box('WoodDark',X0-.12,X0+.10,Y0+.201,Y1-.201,.37,.43)
+f.box('Black',X0-.12,X0-.04,Y0+.201,Y1-.201,2.97,3.06)
+for i in range(6): y=Y0+.235+i*(Y1-Y0-.47)/5; f.box('Black',X0-.118,X0-.042,y-.03,y+.03,.42,2.98)
 G('Window_Glass').quad('WindowGlass',[(X0-.08,Y1,.4),(X0-.08,Y0,.4),(X0-.08,Y0,3.0),(X0-.08,Y1,3.0)],[(0,0),(6.9,0),(6.9,1.62),(0,1.62)])
-ct=G('Outside_City'); rnd=random.Random(5)
+ct=G('Outside_City'); ROOFS=[]; rnd=random.Random(5)
 for row,(dist,n,lo,hi) in enumerate(((30,9,-26,-7),(52,12,-18,10),(82,15,-8,24))):
     for i in range(n):
         y=(i-(n-1)/2)*(12.5+row*2.2)+rnd.uniform(-2.5,2.5); x=-dist-rnd.uniform(0,13); wd,dp=rnd.uniform(8,13)+row,rnd.uniform(8,14); top=rnd.uniform(lo,hi)
-        m=rnd.choice(('CityA','CityB')); q=lambda v,t:round(v/t)*t; wd,dp=q(wd,2)/2,q(dp,2)/2; top=q(top,2); x,y=q(x,3),q(y,3)
+        m=rnd.choice(('CityA','CityB')); q=lambda v,t:round(v/t)*t; wd,dp=q(wd,2)/2,q(dp,2)/2; top=q(top,2)+i*.45+row*.15; x,y=q(x,3)+i*.4,q(y,3)
+        while any(abs(x-X)<dp+D_ and abs(y-Y)<wd+W_ and abs(top-Z)<.9 for X,Y,D_,W_,Z in ROOFS): top+=.45   # 重なるビルは屋上の高さをずらす
+        ROOFS.append((x,y,dp,wd,top))
         bm=bmesh.new(); L=bm.loops.layers.uv.new('u'); ou=rnd.randrange(16)/16
         P=[(x+dp,y+wd),(x+dp,y-wd),(x-dp,y-wd),(x-dp,y+wd)]
         for (p,r) in ((0,1),(1,2),(3,0)):
             u0=ou; u1=ou+math.dist(P[p],P[r])/32; f_=bm.faces.new([bm.verts.new((*P[r],-60)),bm.verts.new((*P[p],-60)),bm.verts.new((*P[p],top)),bm.verts.new((*P[r],top))])
             for l,uv in zip(f_.loops,((u0,-60/64),(u1,-60/64),(u1,top/64),(u0,top/64))): l[L].uv=uv
         ct.add(bm,m,uv='keep'); ct.box('Black',x-dp,x+dp,y-wd,y+wd,top,top+.3)
-        if top>2 and rnd.random()<.75: ct.box('Black',x-.1,x+.1,y-.1,y+.1,top,top+3.5); ct.ball('Beacon',(x,y,top+3.6),.28,u=8,v=6)
+        if top>2 and rnd.random()<.75: ct.box('Black',x-.1,x+.1,y-.1,y+.1,top-1,top+3.5); ct.ball('Beacon',(x,y,top+3.6),.28,u=8,v=6)
 sk=bmesh.new(); L=sk.loops.layers.uv.new('u'); N=32; R=130
 for i in range(N):
     t0,t1=[pi/2-.35+(pi+.7)*j/N for j in(i,i+1)]; P=[(R*math.cos(t),R*math.sin(t)) for t in(t0,t1)]
@@ -226,9 +232,9 @@ for m,p,sz,r in (('FabTerra',(-5.88,2.6),.46,(1.25,0,1.45)),('FabTeal',(-5.92,2.
 # 膝掛け
 for i in range(1): sf.box('FabTeal',-4.62,-3.98,c+.30,c+D+.012,.047,.062,.006,1).box('FabTeal',-4.62,-3.98,c+D+.002,c+D+.018,-.30,.055,.006,1)
 stp=G('Lounge_Steps')
-stp.box('FloorWood',b-.65,b,st0,d,-PD,-PD/2,.012,1); stp.box('SofaBase',b-1.0,b,st0-.0,st0+.03,-PD,.04,.01,1)
-stp.box('FloorWood',a+D,b-.65,d-.42,d,-PD,-PD/2,.012,1)
-stp.box('Brass',b-.66,b-.645,st0+.03,d,-PD/2-.012,-PD/2+.003); stp.box('Brass',a+D,b-.65,d-.43,d-.415,-PD/2-.012,-PD/2+.003)
+stp.box('FloorWood',b-.65,b-.009,st0+.012,d-.009,-PD-.01,-PD/2,.012,1); stp.box('SofaBase',b-1.0,b-.01,st0-.004,st0+.03,-PD-.01,.04,.01,1)
+stp.box('FloorWood',a+D+.002,b-.645,d-.42,d-.009,-PD-.01,-PD/2-.003,.012,1)
+stp.box('Brass',b-.66,b-.645,st0+.032,d-.445,-PD/2-.012,-PD/2+.003); stp.box('Brass',a+D+.004,b-.65,d-.43,d-.415,-PD/2-.012,-PD/2+.003)
 col(a,a+D,c,d,-PD,.03); col(b-D,b,c,st0,-PD,.03); col(a,b,c,c+D,-PD,.03)
 col(a,a+BK,c,d,0,.45); col(b-BK,b,c,st0,0,.45); col(a,b,c,c+BK,0,.45)
 RAMP=[((b-.95,st0,-PD),(b+.02,d,0),'x'),((a+D,d-.80,-PD),(b,d+.02,0),'y')]
@@ -323,8 +329,8 @@ for x in(1.3,2.6):
     pn.lathe('Brass',(x,Y0+.62,2.02),[(.16,0),(.155,.03),(.10,.12),(.03,.17),(.02,.2)],24).lathe('Paper',(x,Y0+.62,2.02),[(.02,.165),(.095,.115),(.15,.03),(.152,.004)],24)
     pn.ball('Bulb',(x,Y0+.62,2.07),.035,1,12,8).tube('Black',[(x,Y0+.62,2.2),(x,Y0+.62,H)],.005,6)
 dr=G('South_Door'); dx=5.4
-dr.box('WoodDark',dx-.53,dx-.45,Y0-.02,Y0+.07,0,2.2,.006,1).box('WoodDark',dx+.45,dx+.53,Y0-.02,Y0+.07,0,2.2,.006,1).box('WoodDark',dx-.53,dx+.53,Y0-.02,Y0+.07,2.12,2.2,.006,1)
-dr.box('Wood',dx-.45,dx+.45,Y0,Y0+.035,.01,2.12,.004,1,uv='flip'); dr.tube('Brass',[(dx+.36,Y0+.075,.85),(dx+.36,Y0+.075,1.25)],.011)
+dr.box('WoodDark',dx-.53,dx-.45,Y0-.02,Y0+.07,-.01,2.15,.006,1).box('WoodDark',dx+.45,dx+.53,Y0-.02,Y0+.07,-.01,2.15,.006,1).box('WoodDark',dx-.54,dx+.54,Y0-.02,Y0+.08,2.12,2.21,.006,1)
+dr.box('Wood',dx-.45,dx+.45,Y0-.01,Y0+.035,.01,2.13,.004,1,uv='flip'); dr.tube('Brass',[(dx+.36,Y0+.075,.85),(dx+.36,Y0+.075,1.25)],.011)
 for z in(.88,1.22): dr.tube('Brass',[(dx+.36,Y0+.03,z),(dx+.36,Y0+.075,z)],.008)
 dr.box('FabTerra',dx-.62,dx+.62,Y0+.12,Y0+.86,0,.014,.004,1)     # 玄関マット
 # 操作ボタンの台座 (ボタン本体は Unity 側で置く)
@@ -342,11 +348,52 @@ pf=G('Partition_Leaves'); r=random.Random(9)
 for i in range(13):
     y=py0+.2+i*.35; sgn=-1 if i%3 else 1
     for j in range(11): pf.leaf('Leaf' if i%2 else 'LeafPale',(AX+sgn*.075,y+r.uniform(-.07,.07),pz),r.uniform(0,2*pi),r.uniform(.24,.46),r.uniform(.016,.03),r.uniform(.8,1.4),r.uniform(.2,.65))
-led=G('Glow_Arcade')
-led.box('LedNight',AX+.35,X1-.06,Y1-.075,Y1-.045,3.20,3.235).box('LedNight',X1-.075,X1-.045,-3.4,Y1-.06,3.20,3.235)
-led.box('LedNight',AX+.35,X1-.03,Y1-.03,Y1-.01,.02,.045).box('LedNight',X1-.03,X1-.01,-3.4,Y1-.03,.02,.045)
-ar=G('Arcade_Trim')
-ar.box('Black',AX+.3,X1,Y1-.16,Y1-.14,3.12,3.26).box('Black',AX+.3,X1,Y1-.16,Y1,3.10,3.12).box('Black',X1-.16,X1-.14,-3.45,Y1-.14,3.12,3.26).box('Black',X1-.16,X1,-3.45,Y1-.14,3.10,3.12)
+led=G('Glow_Arcade'); ar=G('Arcade_Trim'); SX=HX+.2    # 北・東・南の壁ぞいの間接照明
+led.box('LedNight',AX+.35,X1-.09,Y1-.075,Y1-.045,3.20,3.235).box('LedNight',X1-.075,X1-.045,Y0+.09,Y1-.09,3.20,3.235).box('LedNight',SX+.05,X1-.09,Y0+.045,Y0+.075,3.20,3.235)
+led.box('LedNight',AX+.35,X1-.04,Y1-.03,Y1-.01,.02,.045).box('LedNight',X1-.03,X1-.01,Y0+.04,Y1-.04,.02,.045).box('LedNight',SX+.05,X1-.04,Y0+.01,Y0+.03,.02,.045)
+for y0_,y1_,l0,l1,xs in((Y1-.16,Y1+.01,Y1-.16,Y1-.14,AX+.3),(Y0-.01,Y0+.16,Y0+.14,Y0+.16,SX)):
+    ar.box('Black',xs,X1+.01,y0_,y1_,3.10,3.12).box('Black',xs,X1-.15,l0,l1,3.12,3.26)
+ar.box('Black',X1-.16,X1+.01,Y0+.16,Y1-.16,3.10,3.12).box('Black',X1-.16,X1-.14,Y0+.15,Y1-.15,3.12,3.255)
+# 中央の島: 背中合わせに並べるための低い壁と、上に吊った光の枠
+IX0,IX1=7.95,15.25
+sp_=G('Arcade_Island'); sp_.box('WallNight',IX0,IX1,-.05,.05,0,2.15).box('Black',IX0-.03,IX1+.03,-.07,.07,2.13,2.19,.006,1).box('Black',IX0-.02,IX1+.02,-.062,.062,-.01,.08); col(IX0,IX1,-.05,.05,0,2.15)
+led.box('LedNight',IX0,IX1,-.012,.012,2.185,2.21)
+fx0,fx1,fy=IX0-.35,IX1+.35,1.55
+for r in((fx0,fx1,fy-.03,fy+.03),(fx0,fx1,-fy-.03,-fy+.03),(fx0,fx0+.06,-fy+.03,fy-.03),(fx1-.06,fx1,-fy+.03,fy-.03)): sp_.box('Black',*r,3.05,3.11)
+for r in((fx0+.02,fx1-.02,fy-.01,fy+.01),(fx0+.02,fx1-.02,-fy-.01,-fy+.01),(fx0+.02,fx0+.04,-fy+.015,fy-.015),(fx1-.04,fx1-.02,-fy+.015,fy-.015)): led.box('LedNight',*r,3.035,3.055)
+for x in(fx0+.03,(fx0+fx1)/2,fx1-.03):
+    for y in(-fy,fy): sp_.cyl('Black',x,y,3.10,H+.01,.008,n=6)
+# 自動販売機
+def vending(n,x,m,seed):
+    g=G(n); q=random.Random(seed); y0_,y1_=Y0+.02,Y0+.72; f=y1_
+    g.box(m,x-.48,x+.48,y0_,y1_,.05,1.86,.018,2).box('Black',x-.45,x+.45,y0_+.03,y1_-.03,-.01,.06)
+    g.box('Black',x-.42,x+.42,f-.01,f+.012,.86,1.76,.006,1).box('VendLight',x-.39,x+.39,f+.005,f+.016,.89,1.73)
+    for row in range(3):
+        z=.92+row*.275; g.box('VendBody',x-.383,x+.383,f+.012,f+.075,z-.018,z-.002)
+        for i in range(7):
+            m2=q.choice(('FabTerra','FabMustard','FabTeal','Book1','Ceramic','LeafPale')); px=x-.33+i*.11
+            g.cyl(m2,px,f+.045,z-.004,z+.135,.027,n=10).cyl('Ceramic',px,f+.045,z+.13,z+.155,.014,n=8); g.box('VendLight',px-.018,px+.018,f+.073,f+.079,z-.0145,z-.0055)
+    g.box('Black',x-.30,x+.30,f-.01,f+.014,.22,.44,.006,1).box('Brass',x+.27,x+.33,f-.01,f+.016,.60,.72,.003,1).box('Black',x+.12,x+.22,f-.01,f+.015,.62,.70,.003,1)
+    col(x-.48,x+.48,Y0,y1_,0,1.86)
+vending('Arcade_VendingA',7.35,'FabTeal',1); vending('Arcade_VendingB',8.37,'VendBody',2)
+# ひと休み用のスタンドテーブルとベンチ
+hb=G('Arcade_Rest'); hx,hy=5.0,.1
+hb.lathe('Wood',(hx,hy,.98),[(0,-.035),(.36,-.035),(.385,-.02),(.39,-.006),(.38,0),(0,0)],36).cyl('Black',hx,hy,.03,.95,.03,n=14).cyl('Black',hx,hy,-.005,.03,.25,n=28); col(hx-.24,hx+.24,hy-.24,hy+.24,0,.98)
+candle(hb,hx+.08,hy+.10,.98); mug(hb,'FabTeal',hx-.14,hy-.08,.98,2)
+STOOLS=[(hx+.72*math.cos(t),hy+.72*math.sin(t),t+pi) for t in(.6,2.5,4.5)]
+for x,y,_ in STOOLS: hb.lathe('FabTerra',(x,y,.66),[(0,-.07),(.15,-.07),(.175,-.05),(.18,-.02),(.16,0),(0,.008)],24).cyl('Black',x,y,.02,.60,.022,n=10).cyl('Black',x,y,-.005,.02,.17,n=24)
+hb.box('WoodDark',1.93,2.42,1.45,4.05,.06,.36,.01,1).box('Black',1.98,2.36,1.5,4.0,-.005,.07)
+for i in range(3): hb.box('SofaBase',1.92,2.43,1.45+i*2.6/3+.006,1.45+(i+1)*2.6/3-.006,.35,.46,.035,3)
+hb.cushion('FabMustard',(2.02,3.72,.68),.42,.42,.17,(1.2,0,1.75)); col(1.92,2.43,1.45,4.05,0,.44)
+# 追加のネオン: 東の壁に環のある星、南の壁に流れ星と山なみ
+n2=G('Glow_NeonHall'); px,pz=X1-.07,2.62
+circ=lambda R,k,a0=0,a1=2*pi:[(R*math.cos(a0+(a1-a0)*i/k),R*math.sin(a0+(a1-a0)*i/k)) for i in range(k+1)]
+n2.tube('NeonPink',[(px,.45+u,pz+v) for u,v in circ(.25,28)],.013)
+n2.tube('NeonWave',[(px-.03,.45+.46*math.cos(t)*math.cos(.35)-.11*math.sin(t)*math.sin(.35),pz+.46*math.cos(t)*math.sin(.35)+.11*math.sin(t)*math.cos(.35)) for t in [pi-.42+(pi+.84)*i/28 for i in range(29)]],.012)
+for u,v,q in((.72,.18,.06),(-.62,-.12,.045),(-.78,.20,.035)): n2.tube('NeonMoon',[(px,.45+u,pz+v-q),(px,.45+u,pz+v+q)],.010); n2.tube('NeonMoon',[(px,.45+u-q,pz+v),(px,.45+u+q,pz+v)],.0095)
+sy_=Y0+.07; n2.tube('NeonWave',[(12.4+u,sy_,2.42+v) for u,v in((0,0),(.42,.40),(.62,.20),(.98,.52),(1.5,0))],.012); n2.tube('NeonMoon',[(14.35+u,sy_,2.86+v) for u,v in circ(.085,16)],.011)
+n2.tube('NeonPink',[(14.55+i*.06,sy_,2.92+i*.022) for i in range(12)],.010)
+
 ne=G('Glow_Neon'); nx,nz,ny=4.75,2.58,Y1-.07
 R1=.30; arc=[]
 for i in range(25): t=.62+(2*pi-1.24)*i/24; arc.append((nx-.75+R1*math.cos(t),ny,nz+R1*math.sin(t)))
@@ -365,8 +412,12 @@ def plant(n,x,y,h,cnt,L,seed,m='Leaf'):
 plant('Plant_Window',-7.45,4.75,1.05,26,.52,1); plant('Plant_Nook',-5.0,-5.12,.75,18,.40,2,'LeafPale'); plant('Plant_Door',6.45,-5.05,.95,24,.46,3); plant('Plant_Lounge',.95,4.95,.95,22,.46,4)
 
 SLOTS=[]
+# 1-8 は旧版と同じ並び(東5・北3)。並べ済みの筐体が同じ番号の場所へ付いていく
 for i,y in enumerate((-2.55,-1.05,.45,1.95,3.45)): SLOTS.append(dict(pos=(X1-.09-SLOT[1]/2,y,0),dir=(-1,0)))
-for x in(3.15,4.75,6.35): SLOTS.append(dict(pos=(x,Y1-.09-SLOT[1]/2,0),dir=(0,-1)))
+for i in range(10): SLOTS.append(dict(pos=(3.15+i*1.6,Y1-.09-SLOT[1]/2,0),dir=(0,-1)))
+for i in range(6): SLOTS.append(dict(pos=(9.95+i*1.5,Y0+.09+SLOT[1]/2,0),dir=(0,1)))
+for sg in(1,-1):
+    for i in range(5): SLOTS.append(dict(pos=(8.6+i*1.5,sg*(.09+SLOT[1]/2),0),dir=(0,sg)))
 
 # ---------------------------------------------------------------- ライト (W は Blender 値)
 LIGHTS=[
@@ -376,8 +427,7 @@ LIGHTS=[
  dict(name='CounterL',type='Point',pos=(1.3,Y0+.66,1.93),w=50,color=(1,.76,.54),range=5,radius=.08),
  dict(name='CounterR',type='Point',pos=(2.6,Y0+.66,1.93),w=50,color=(1,.76,.54),range=5,radius=.08),
  dict(name='Entrance',type='Point',pos=(5.2,-3.9,2.6),w=95,color=(1,.78,.60),range=7,radius=.25),
- dict(name='ArcadeN',type='Point',pos=(4.8,3.0,2.4),w=120,color=(.66,.60,1),range=7,radius=.4),
- dict(name='ArcadeE',type='Point',pos=(6.9,.4,2.4),w=120,color=(.66,.60,1),range=7,radius=.4),
+ *[dict(name='Arcade%d'%(k+1),type='Point',pos=(*p,2.45),w=w_,color=(.66,.60,1),range=8,radius=.4) for k,(p,w_) in enumerate((((4.9,2.6),145),((6.0,-1.3),110),((9.6,2.9),135),((14.0,2.9),135),((9.9,-2.9),135),((14.3,-2.9),135),((17.7,1.6),120),((17.7,-2.0),120)))],
  dict(name='WindowMoon',type='Point',pos=(-7.4,1.2,2.6),w=36,color=(.60,.72,1),range=6,radius=.5)]
 SEATS=[]
 def seat(x,y,z,dx,dy): SEATS.append(dict(pos=(x,y,z),dir=(dx,dy)))
@@ -386,6 +436,8 @@ for x in(-4.3,-3.0,-1.7): seat(x,c+.66,.05,0,1)
 for y in(-.2,.95): seat(b-.66,y,.05,-1,0)
 for x,y,t in BEANS: seat(x+.05*math.cos(t),y+.05*math.sin(t),.36,math.cos(t),math.sin(t))
 seat(X0+.5,-3.1,.47,1,0)
+for x,y,t in STOOLS: seat(x,y,.68,math.cos(t),math.sin(t))
+for y in(1.95,2.75): seat(2.2,y,.46,1,0)
 SPAWN=dict(pos=(5.4,-4.1,.02),dir=(-.55,1))
 
 # ================================================================ 書き出し
@@ -414,7 +466,7 @@ layout=dict(
   slotSize=dict(x=SLOT[0],y=SLOT[2],z=SLOT[1]), spawn=dict(pos=U(SPAWN['pos']),yaw=yaw(SPAWN['dir'])),
   screen=dict(pos=U(SCREEN['pos']),yaw=0,scale=SCREEN['scale']), mirror=dict(pos=U(MIRROR['pos']),yaw=180,width=mw,height=mh),
   panels=[dict(id=p['id'],pos=U(p['pos']),yaw=0) for p in PANELS],
-  roomMin=U((X0,Y0,-PD)),roomMax=U((X1,Y1,H)),pitMin=U((a,c,-PD)),pitMax=U((b,d,0)))
+  roomMin=U((X0,Y0,-PD)),roomMax=U((X1,Y1,H)),pitMin=U((a,c,-PD)),pitMax=U((b,d,0)),arcadeMin=U((FA[0],FA[2],0)),arcadeMax=U((FA[1],FA[3],H)),arcadeProbe=U((6.6,0,1.7)))
 json.dump(layout,open(os.path.join(A,'Editor','layout.json'),'w'),indent=1)
 dg=sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in objs); print('objects',len(objs),'tris',dg)
 
@@ -439,7 +491,7 @@ if '--render' in sys.argv:
     S.view_settings.view_transform='Standard'; S.view_settings.exposure=float(os.environ.get('EV','0'))
     S.render.resolution_x,S.render.resolution_y=[int(v) for v in os.environ.get('RES','960x540').split('x')]
     cams=dict(spawn=((5.6,-4.7,1.6),(1.2,1.6,1.25),20),lounge=((-3.0,-3.6,1.65),(-3.0,4.5,1.0),20),sofa=((-.35,2.9,1.15),(-7.0,-1.0,.7),19),
-              arcade=((2.4,-2.6,1.6),(7.6,3.6,1.35),20),south=((-1.4,.6,1.6),(.1,-5.5,1.35),20),nook=((-3.3,-2.6,1.45),(-7.8,-4.7,1.0),21),top=((.5,-14,15),(.5,-.3,0),34))
+              arcade=((3.0,-2.5,1.65),(11.5,2.4,1.2),19),hall=((18.9,-3.6,1.7),(9,.9,1.1),19),aisle=((7.2,3.6,1.6),(17,2.3,1.35),20),south2=((16.8,2.9,1.65),(9,-5.2,1.2),20),south=((-1.4,.6,1.6),(.1,-5.5,1.35),20),nook=((-3.3,-2.6,1.45),(-7.8,-4.7,1.0),21),top=((6,-17,21),(6,-.6,0),34))
     cm=bpy.data.cameras.new('c'); co_=bpy.data.objects.new('c',cm); S.collection.objects.link(co_); S.camera=co_
     for n,(p,t,l) in cams.items():
         if [x for x in only if x!='nomachines'] and n not in only: continue

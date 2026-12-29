@@ -83,3 +83,27 @@ d=np.stack(ch,1); d=d/np.abs(d).max()*.7
 p=os.path.join(A,'Audio','RainLoop.wav')
 with wave.open(p,'wb') as o: o.setnchannels(2);o.setsampwidth(2);o.setframerate(sr);o.writeframes((d*32767).astype('<i2').tobytes())
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i',p,'-q:a','4',p[:-3]+'ogg'],check=True); os.remove(p)
+# ゲームコーナーのカーペット: 昔のゲーセン風の柄を、暗めの色で控えめに
+import math
+from PIL import ImageDraw
+def carpet():
+    N=2048; im=Image.new('RGB',(N,N),(47,43,74)); d=ImageDraw.Draw(im); r=np.random.default_rng(21)
+    pal=[(92,66,142),(44,98,128),(136,74,104),(134,108,66),(66,72,134)]; placed=[]
+    def rot(pts,x,y,s,a): return [(x+s*(p*math.cos(a)-q*math.sin(a)),y+s*(p*math.sin(a)+q*math.cos(a))) for p,q in pts]
+    for _ in range(4000):
+        if len(placed)>=74: break
+        x,y=r.uniform(0,N,2); s=r.uniform(38,74)
+        if any(min(abs(x-a),N-abs(x-a))**2+min(abs(y-b),N-abs(y-b))**2<(s+t+26)**2 for a,b,t in placed): continue
+        placed.append((x,y,s)); c=pal[r.integers(len(pal))]; a=r.uniform(0,6.28); k=r.integers(5)
+        for ox in(-N,0,N):
+            for oy in(-N,0,N):
+                X,Y=x+ox,y+oy
+                if k==0: d.polygon(rot([((1 if i%2==0 else .36)*math.cos(i*math.pi/4),(1 if i%2==0 else .36)*math.sin(i*math.pi/4)) for i in range(8)],X,Y,s*.8,a),fill=c)
+                elif k==1: d.ellipse((X-s*.6,Y-s*.6,X+s*.6,Y+s*.6),outline=c,width=13)
+                elif k==2: d.line(rot([(-1+i/12,.28*math.sin(i*math.pi/6)) for i in range(25)],X,Y,s,a),fill=c,width=14,joint='curve')
+                elif k==3: d.line(rot([(math.cos(i*2.0944),math.sin(i*2.0944)) for i in range(5)],X,Y,s*.7,a),fill=c,width=13,joint='curve')
+                else:
+                    for q in(-.6,0,.6): d.ellipse([v for p in [rot([(q,0)],X,Y,s,a)[0]] for v in(p[0]-10,p[1]-10,p[0]+10,p[1]+10)],fill=c)
+    v=np.asarray(im.resize((1024,1024),Image.LANCZOS)).astype(float)/255; f=noise(1024,1024,1.2,1.2)
+    save('ArcadeCarpet',v*(1+.09*f)[...,None]); normal('ArcadeCarpet',gaussian_filter(f,.7,mode='wrap'),.6)
+carpet()

@@ -27,7 +27,7 @@ public static class ChillArcadeSetup
     [Serializable] class Layout
     {
         public Mat[] materials; public Lamp[] lights; public Place[] seats; public Place[] slots; public Panel[] panels;
-        public Vector3 slotSize, roomMin, roomMax, pitMin, pitMax;
+        public Vector3 slotSize, roomMin, roomMax, pitMin, pitMax, arcadeMin, arcadeMax, arcadeProbe;
         public Place spawn; public ScreenInfo screen; public MirrorInfo mirror;
     }
     [Serializable] class Mat
@@ -101,18 +101,9 @@ public static class ChillArcadeSetup
 
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         Progress("部屋を配置中", .5f);
-        PlaceRoom(modelAsset);
-        PlaceLights(data);
-        PlaceProbes(data);
-        PlaceSeats(data);
         PlaceSlots(data);
-        GameObject rain = PlaceRain(data);
-        GameObject mirror = PlaceMirror(data);
-        Camera cam = PlaceWorldDescriptor(data);
-        GameObject[] dim = PlacePostProcessing(cam);
-        PlacePanels(data, mats, mirror, rain, dim);
+        GameObject[] dim = PlaceCommon(data, modelAsset, mats, PlaceWorldDescriptor(data));
         bool hasPlayer = PlaceYamaPlayer(data);
-        ConfigureLighting();
 
         // 既存のシーンは上書きしない。作り直すと ChillArcade 1.unity のように別名になる
         string path = AssetDatabase.GenerateUniqueAssetPath(Root + "/ChillArcade.unity");
@@ -140,6 +131,71 @@ public static class ChillArcadeSetup
         }
         if (!Lightmapping.isRunning && !Lightmapping.BakeAsync())
             EditorUtility.DisplayDialog("ChillArcade", "ライトの焼き込みを開始できませんでした。Console のエラーを確認してください。", "OK");
+    }
+
+    // 更新時に作り直す、このスクリプト製のまとまり(スロット・YamaPlayer・VRCWorld・スポーン・カメラは残す)
+    static readonly string[] Rebuilt = { "Room", "Lights (焼き込み専用)", "Probes", "Seats", "Rain", "Mirror (最初はオフ)", "Post Processing", "Buttons" };
+
+    [MenuItem("ChillArcade/3. 筐体を残したまま最新版に更新", priority = 3)]
+    static void UpdateWorld()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        List<GameObject> roots = scene.GetRootGameObjects().ToList();
+        GameObject slots = roots.FirstOrDefault(g => g.name == SlotsRoot);
+        VRCSceneDescriptor desc = roots.SelectMany(g => g.GetComponentsInChildren<VRCSceneDescriptor>(true)).FirstOrDefault();
+        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || string.IsNullOrEmpty(scene.path)
+            || slots == null || desc == null || desc.ReferenceCamera == null || desc.ReferenceCamera.GetComponent<Camera>() == null)
+        {
+            EditorUtility.DisplayDialog("ChillArcade", "「1. ワールドを作成」で作ったシーンを開き、再生を止めた状態で押してください。", "OK");
+            return;
+        }
+        if (!EditorUtility.DisplayDialog("ChillArcade", "部屋・ライト・椅子・雨・鏡・ボタン・画面効果を最新版に作り直します。\n\n"
+            + "残るもの: 筐体、YamaPlayer、スポーン地点、自分で置いたもの\n"
+            + "消えるもの: 上の作り直すものへの手動の変更と、その中に入れたもの\n\n先に今のシーンの控えを保存します。", "更新する", "やめる")) return;
+
+        string backup = AssetDatabase.GenerateUniqueAssetPath(Path.ChangeExtension(scene.path, null).Replace('\\', '/') + "_backup.unity");
+        if (!EditorSceneManager.SaveScene(scene, backup, true))
+        {
+            EditorUtility.DisplayDialog("ChillArcade", "控えを保存できなかったため、何も変更していません。", "OK");
+            return;
+        }
+        try
+        {
+            Layout data = LoadLayout();
+            Progress("ギミックと素材を準備中", .1f);
+            EnsurePrograms();
+            Dictionary<string, Material> mats = CreateMaterials(data);
+            Progress("部屋のモデルを読み込み中", .3f);
+            GameObject modelAsset = ImportModel(mats);
+            Progress("配置を更新中", .6f);
+            foreach (GameObject g in roots.Where(g => Rebuilt.Contains(g.name))) UnityEngine.Object.DestroyImmediate(g);
+            PlaceSlots(data);
+            PlaceCommon(data, modelAsset, mats, desc.ReferenceCamera.GetComponent<Camera>());
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+        }
+        finally
+        {
+            EditorUtility.ClearProgressBar();
+        }
+        if (EditorUtility.DisplayDialog("ChillArcade", "更新しました。\n控え: " + backup + "\n\nライトを焼き込み直しますか?(焼き込むまで明るさは正しく出ません)", "焼き込む", "あとで")) Bake();
+    }
+
+    /// <summary>新規作成と更新で共通の部分。画面効果の段階(暗め / おやすみ)を返す。</summary>
+    static GameObject[] PlaceCommon(Layout data, GameObject modelAsset, Dictionary<string, Material> mats, Camera cam)
+    {
+        cam.nearClipPlane = .05f;               // 小さすぎると遠くの面がちらつく
+        PlaceRoom(modelAsset, data);
+        PlaceLights(data);
+        PlaceProbes(data);
+        PlaceSeats(data);
+        GameObject rain = PlaceRain(data);
+        GameObject mirror = PlaceMirror(data);
+        GameObject[] dim = PlacePostProcessing(cam);
+        PlacePanels(data, mats, mirror, rain, dim);
+        ConfigureLighting();
+        return dim;
     }
 
     [MenuItem("ChillArcade/YamaPlayer を配置", priority = 20)]
@@ -317,17 +373,17 @@ public static class ChillArcadeSetup
         return g;
     }
 
-    static void PlaceRoom(GameObject asset)
+    static void PlaceRoom(GameObject asset, Layout data)
     {
         GameObject room = (GameObject)PrefabUtility.InstantiatePrefab(asset);
         room.name = "Room";
         // FBX の取り込み設定に左右されないよう、床の位置で向きと大きさを確かめて合わせる
         Renderer floor = room.GetComponentsInChildren<Renderer>().First(r => r.name == "Struct_FloorArcade");
-        float width = Mathf.Max(floor.bounds.size.x, .0001f);
-        float fix = 7.3f / width;
+        Vector3 want = (data.arcadeMin + data.arcadeMax) / 2;
+        float fix = (data.arcadeMax.x - data.arcadeMin.x) / Mathf.Max(floor.bounds.size.x, .0001f);
         if (Mathf.Abs(fix - 1) > .05f) room.transform.localScale *= fix;
         if (floor.bounds.center.x < 0) room.transform.Rotate(0, 180, 0, Space.World);
-        if (Vector3.Distance(floor.bounds.center, new Vector3(5.35f, floor.bounds.center.y, 1.25f)) > .3f)
+        if (Vector3.Distance(floor.bounds.center, new Vector3(want.x, floor.bounds.center.y, want.z)) > .3f)
             Debug.LogWarning("[ChillArcade] 部屋の向きが想定と違います。中心=" + floor.bounds.center);
 
         StaticEditorFlags inside = StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic
@@ -368,7 +424,7 @@ public static class ChillArcadeSetup
         Transform root = New("Probes", null, Vector3.zero, 0).transform;
         Vector3 a = data.roomMin, b = data.roomMax, c = (data.pitMin + data.pitMax) / 2;
         List<Vector3> pts = new List<Vector3>();
-        const int nx = 12, nz = 8;
+        int nx = Mathf.CeilToInt((b.x - a.x) / 1.5f) + 1; const int nz = 8;
         for (int i = 0; i < nx; i++)
         for (int j = 0; j < nz; j++)
         {
@@ -380,14 +436,14 @@ public static class ChillArcadeSetup
             pts.Add(new Vector3(c.x + i * 1.8f, .2f, c.z + .3f + j * 1.0f));
         New("Light Probes", root, Vector3.zero, 0).AddComponent<LightProbeGroup>().probePositions = pts.ToArray();
 
-        const float split = 1.7f;                // 仕切りの位置
-        AddReflection(root, "Reflection Lounge", new Vector3(a.x, a.y, a.z), new Vector3(split, b.y, b.z));
-        AddReflection(root, "Reflection Arcade", new Vector3(split, 0, a.z), new Vector3(b.x, b.y, b.z));
+        float split = data.arcadeMin.x;          // 仕切りの位置
+        AddReflection(root, "Reflection Lounge", new Vector3(a.x, a.y, a.z), new Vector3(split, b.y, b.z), new Vector3((a.x + split) / 2, 1.6f, 0));
+        AddReflection(root, "Reflection Arcade", new Vector3(split, 0, a.z), new Vector3(b.x, b.y, b.z), data.arcadeProbe);
     }
 
-    static void AddReflection(Transform root, string name, Vector3 min, Vector3 max)
+    static void AddReflection(Transform root, string name, Vector3 min, Vector3 max, Vector3 at)
     {
-        Vector3 mid = (min + max) / 2, at = new Vector3(mid.x, 1.6f, mid.z);
+        Vector3 mid = (min + max) / 2;
         ReflectionProbe p = New(name, root, at, 0).AddComponent<ReflectionProbe>();
         p.mode = ReflectionProbeMode.Baked;
         p.boxProjection = true;
@@ -432,18 +488,27 @@ public static class ChillArcadeSetup
 
     static void PlaceSlots(Layout data)
     {
-        Transform root = New(SlotsRoot, null, Vector3.zero, 0).transform;
+        GameObject existing = SceneManager.GetActiveScene().GetRootGameObjects().FirstOrDefault(g => g.name == SlotsRoot);
+        Transform root = existing != null ? existing.transform : New(SlotsRoot, null, Vector3.zero, 0).transform;
         Material mat = SaveMaterial("SlotGuide", Shader.Find("Standard"));
         MakeFade(mat);
         mat.SetColor("_Color", new Color(.4f, .8f, 1f, .18f));
         for (int i = 0; i < data.slots.Length; i++)
         {
-            Transform slot = New("Slot_" + (i + 1).ToString("00"), root, data.slots[i].pos, data.slots[i].yaw).transform;
+            string name = "Slot_" + (i + 1).ToString("00");
+            Transform old = root.Find(name);
+            if (old != null)                    // 更新時: 中の筐体ごと新しい位置へ動かす
+            {
+                old.localPosition = data.slots[i].pos;
+                old.localRotation = Quaternion.Euler(0, data.slots[i].yaw, 0);
+                continue;
+            }
+            Transform slot = New(name, root, data.slots[i].pos, data.slots[i].yaw).transform;
             Transform guide = New(GuideName, slot, Vector3.zero, 0).transform;
             guide.gameObject.tag = "EditorOnly";
             Vector3 s = data.slotSize;
-            GuideCube(guide, mat, new Vector3(0, s.y / 2, 0), s);
-            GuideCube(guide, mat, new Vector3(0, .02f, s.z / 2 + .12f), new Vector3(.3f, .04f, .24f));   // 正面(遊ぶ人側)の目印
+            GuideCube(guide, mat, new Vector3(0, s.y / 2 + .01f, 0), s);
+            GuideCube(guide, mat, new Vector3(0, .03f, s.z / 2 + .13f), new Vector3(.3f, .04f, .24f));   // 正面(遊ぶ人側)の目印
         }
     }
 
@@ -527,7 +592,7 @@ public static class ChillArcadeSetup
         GameObject camObj = New("Reference Camera", null, data.spawn.pos + Vector3.up * 1.6f, data.spawn.yaw);
         camObj.tag = "MainCamera";
         Camera cam = camObj.AddComponent<Camera>();
-        cam.nearClipPlane = .02f; cam.farClipPlane = 300;
+        cam.farClipPlane = 300;
         cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.02f, .025f, .05f);
         cam.allowHDR = true;
 
@@ -545,7 +610,8 @@ public static class ChillArcadeSetup
 #if UNITY_POST_PROCESSING_STACK_V2
         PostProcessResources res = AssetDatabase.FindAssets("PostProcessResources t:PostProcessResources").Select(AssetDatabase.GUIDToAssetPath)
             .Select(AssetDatabase.LoadAssetAtPath<PostProcessResources>).FirstOrDefault(x => x != null);
-        PostProcessLayer layer = cam.gameObject.AddComponent<PostProcessLayer>();
+        PostProcessLayer layer = cam.GetComponent<PostProcessLayer>();
+        if (layer == null) layer = cam.gameObject.AddComponent<PostProcessLayer>();
         if (res != null) layer.Init(res);
         layer.volumeTrigger = cam.transform;
         layer.volumeLayer = 1 << PostLayer;
