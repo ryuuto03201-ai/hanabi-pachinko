@@ -1,4 +1,4 @@
-﻿# PCの画面を、自分のVRChatの動画プレイヤーに映す
+﻿# PCの画面をVRChatの動画プレイヤーに映す
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 . (Join-Path $PSScriptRoot 'lib.ps1')
@@ -68,52 +68,68 @@ public static class Disp {
     [Disp]::Id($pick.DeviceName)
 }
 
-try {
-    New-Item -ItemType Directory -Force $bin, $run | Out-Null
-    $s = Read-Settings (Join-Path $PSScriptRoot 'settings.ini')
-    $obsExe = Find-Obs $s.ObsPath
-    $obsConfig = Join-Path $env:APPDATA 'obs-studio'
-    if (-not (Test-Path (Join-Path $obsConfig 'global.ini'))) { throw 'OBSを一度ふつうに起動し、初期設定の画面を閉じてから、OBSを終了してもう一度起動してください。' }
-    if (Get-Process obs64 -ErrorAction SilentlyContinue) { throw 'OBSがすでに起動しています。OBSを終了してから、もう一度起動してください。' }
-
+function Start-LocalRelay {
     Install-Mtx
     # 前回の強制終了などで残った、このツール自身の中継サーバーだけを止める
     Get-Process mediamtx -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $mtxExe } | ForEach-Object { $_ | Stop-Process -Force; $_.WaitForExit() }
     foreach ($p in $RtspPort, $RtmpPort, $HlsPort, $ApiPort) {
         if (-not (Test-PortFree $p)) { throw "ポート $p を別のソフトが使っています。そのソフトを終了してください。" }
     }
-
-    $encoder = Resolve-Encoder $s.Encoder @(Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name })
-    $monitorId = Get-MonitorId $s.Monitor
-    Write-ObsProfile $obsConfig $s $encoder
-    [void](Write-ObsScene $obsConfig $s $monitorId (Join-Path $run 'scene.txt'))
-
     $yml = Join-Path $run 'mediamtx.yml'
     Write-Utf8 $yml (Get-MtxConfig (Join-Path $run 'mediamtx.log'))
-    $mtx = Start-Process $mtxExe "`"$yml`"" -NoNewWindow -PassThru
+    $script:mtx = Start-Process $mtxExe "`"$yml`"" -NoNewWindow -PassThru
     for ($i = 0; (Test-PortFree $RtmpPort) -and $i -lt 50; $i++) {
         if ($mtx.HasExited) { break }
         Start-Sleep -Milliseconds 200
     }
     if ($mtx.HasExited) { throw '中継サーバーを起動できませんでした。run\mediamtx.log を確認してください。' }
+}
+
+try {
+    New-Item -ItemType Directory -Force $bin, $run | Out-Null
+    $s = Read-Settings (Join-Path $PSScriptRoot 'settings.ini') (Join-Path $PSScriptRoot 'server.ini')
+    $target = Get-Target $s (Get-StreamKey (Join-Path $run 'key.txt'))
+    $obsExe = Find-Obs $s.ObsPath
+    $obsConfig = Join-Path $env:APPDATA 'obs-studio'
+    if (-not (Test-Path (Join-Path $obsConfig 'global.ini'))) { throw 'OBSを一度ふつうに起動し、初期設定の画面を閉じてから、OBSを終了してもう一度起動してください。' }
+    if (Get-Process obs64 -ErrorAction SilentlyContinue) { throw 'OBSがすでに起動しています。OBSを終了してから、もう一度起動してください。' }
+
+    if ($s.Share -eq 'local') { Start-LocalRelay }
+
+    $encoder = Resolve-Encoder $s.Encoder @(Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name })
+    $monitorId = Get-MonitorId $s.Monitor
+    Write-ObsProfile $obsConfig $s $encoder $target
+    [void](Write-ObsScene $obsConfig $s $monitorId (Join-Path $run 'scene.txt'))
 
     $obs = Start-Process $obsExe "--profile $ObsName --collection $ObsName --startstreaming" -WorkingDirectory (Split-Path $obsExe) -PassThru
 
-    $url = "rtspt://localhost:$RtspPort/$StreamPath"
-    try { Set-Clipboard $url } catch { }
+    try { Set-Clipboard $target.Url } catch { }
     Write-Host ''
     Write-Host 'VRChatの動画プレイヤーに入れるURL(コピー済み):'
-    Write-Host "  $url" -ForegroundColor Cyan
-    Write-Host '映らないときの予備(遅延は大きめ):'
-    Write-Host "  http://localhost:$HlsPort/$StreamPath/index.m3u8"
-    Write-Host "映像の変換: $encoder  /  終わるときはOBSを閉じてください。"
+    Write-Host "  $($target.Url)" -ForegroundColor Cyan
+    if ($s.Share -eq 'local') {
+        Write-Host '映らないときの予備(遅延は大きめ):'
+        Write-Host "  $($target.Alt)"
+        Write-Host '見えるのは自分だけです。'
+    } else {
+        Write-Host 'Quest単体の人向け(映らない場合もあります):'
+        Write-Host "  $($target.Alt)"
+        Write-Host '画面と音は外部のサーバーに送られ、URLを知っている人なら誰でも見られます。' -ForegroundColor Yellow
+    }
+    Write-Host "中継: $($s.Share)  /  $($s.Bitrate)kbps  /  変換: $encoder  /  終わるときはOBSを閉じてください。"
     Write-Host ''
 
     $last = ''
     while (-not $obs.HasExited) {
-        if ($mtx.HasExited) { throw '中継サーバーが止まりました。run\mediamtx.log を確認してください。' }
-        $st = Get-StreamState
-        $now = if (-not $st.Live) { 'OBSからの映像を待っています' } elseif ($st.Viewers) { "再生中(プレイヤー $($st.Viewers) 個)" } else { '準備完了。VRChatでURLを入れてください' }
+        if ($s.Share -eq 'local') {
+            if ($mtx.HasExited) { throw '中継サーバーが止まりました。run\mediamtx.log を確認してください。' }
+            $st = Get-StreamState
+            $live = $st.Live
+        } else {
+            $st = @{ Viewers = 0 }
+            $live = [bool](Get-NetTCPConnection -OwningProcess $obs.Id -RemotePort $RtmpPort -State Established -ErrorAction SilentlyContinue)
+        }
+        $now = if (-not $live) { 'OBSの配信開始を待っています' } elseif ($st.Viewers) { "再生中(プレイヤー $($st.Viewers) 個)" } else { '配信中。VRChatでURLを入れてください' }
         if ($now -ne $last) { Write-Host "[$(Get-Date -Format HH:mm:ss)] $now"; $last = $now }
         Start-Sleep -Seconds 1
     }

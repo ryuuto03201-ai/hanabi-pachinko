@@ -10,9 +10,11 @@ function Write-Utf8($Path, $Text) {
     [IO.File]::WriteAllText($Path, $Text, (New-Object Text.UTF8Encoding($false)))
 }
 
-function Read-Settings($Path) {
-    $s = @{ Monitor = 'primary'; AudioApps = ''; Width = '1920'; Height = '1080'; Fps = '30'; Bitrate = '6000'; Encoder = 'auto'; ObsPath = '' }
-    foreach ($line in [IO.File]::ReadAllLines($Path)) {
+function Read-Settings($Path, $ServerFile) {
+    $s = @{ Share = 'topaz'; Server = ''; PublishPassword = ''; Monitor = 'primary'; AudioApps = ''; Width = '1920'; Height = '1080'; Fps = '30'; Bitrate = '6000'; Encoder = 'auto'; ObsPath = '' }
+    $lines = @([IO.File]::ReadAllLines($Path))
+    if ($ServerFile -and (Test-Path $ServerFile)) { $lines += [IO.File]::ReadAllLines($ServerFile) }
+    foreach ($line in $lines) {
         if ($line -match '^\s*([A-Za-z]+)\s*=\s*(.*?)\s*$') {
             if (-not $s.ContainsKey($Matches[1])) { throw "settings.ini に知らない項目があります: $($Matches[1])" }
             $s[$Matches[1]] = $Matches[2]
@@ -22,11 +24,40 @@ function Read-Settings($Path) {
         if ($s[$k] -notmatch '^[1-9]\d{0,5}$') { throw "settings.ini の $k は数字で書いてください: $($s[$k])" }
         $s[$k] = [int]$s[$k]
     }
+    if ($s.Share -notin 'topaz', 'server', 'local') { throw "settings.ini の Share が正しくありません: $($s.Share)" }
+    if ($s.Share -eq 'server' -and ($s.Server -notmatch '^[A-Za-z0-9.-]+$' -or $s.PublishPassword -notmatch '^[A-Za-z0-9]+$')) {
+        throw 'Share=server には server.ini が必要です。README の「自分のサーバーを使う」を見てください。'
+    }
+    # TopazChatは映像2Mbps+音声320kbpsを大きく超えると切断される
+    if ($s.Share -eq 'topaz' -and $s.Bitrate -gt 2000) { $s.Bitrate = 2000 }
     if ($s.Encoder -notin 'auto', 'nvidia', 'amd', 'cpu') { throw "settings.ini の Encoder が正しくありません: $($s.Encoder)" }
     if ($s.Monitor -notmatch '^(primary|\d+)$') { throw "settings.ini の Monitor が正しくありません: $($s.Monitor)" }
     $s.AudioApps = @($s.AudioApps -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     if ($s.AudioApps -contains 'VRChat.exe') { throw 'AudioApps に VRChat.exe は入れられません(音が反響します)。' }
     $s
+}
+
+function Get-StreamKey($File) {
+    # URLを知らない人に見られないよう、推測できない文字列にする。一度作ったら使い回す
+    if (Test-Path $File) {
+        $k = [IO.File]::ReadAllText($File).Trim()
+        if ($k -match '^[a-z0-9]{8,64}$') { return $k }
+    }
+    $b = New-Object byte[] 12
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    $rng.GetBytes($b); $rng.Dispose()
+    $k = -join ($b | ForEach-Object { $_.ToString('x2') })
+    Write-Utf8 $File $k
+    $k
+}
+
+function Get-Target($S, $Key) {
+    # OBSの送信先と、VRChatに入れるURL
+    switch ($S.Share) {
+        'topaz' { @{ Rtmp = 'rtmp://topaz.chat/live'; ObsKey = $Key; Url = "rtspt://topaz.chat/live/$Key"; Alt = "rtsp://topaz.chat/live/$Key" } }
+        'server' { @{ Rtmp = "rtmp://$($S.Server):$RtmpPort"; ObsKey = "${Key}?user=obs&pass=$($S.PublishPassword)"; Url = "rtspt://$($S.Server):$RtspPort/$Key"; Alt = "rtsp://$($S.Server):$RtspPort/$Key" } }
+        'local' { @{ Rtmp = "rtmp://127.0.0.1:$RtmpPort"; ObsKey = $StreamPath; Url = "rtspt://localhost:$RtspPort/$StreamPath"; Alt = "http://localhost:$HlsPort/$StreamPath/index.m3u8" } }
+    }
 }
 
 function Get-MtxConfig($LogFile) {
@@ -62,22 +93,23 @@ function Resolve-Encoder($Setting, $GpuNames) {
     'cpu'
 }
 
-function Write-ObsProfile($ObsConfigDir, $S, $Encoder) {
+function Write-ObsProfile($ObsConfigDir, $S, $Encoder, $Target) {
     # このツール専用のプロファイル。ふだんのOBS設定には触らない
     $dir = Join-Path $ObsConfigDir "basic/profiles/$ObsName"
     New-Item -ItemType Directory -Force $dir | Out-Null
 
-    # Bフレームなし・キーフレーム1秒: 遅延と再生開始待ちを短くする
+    # Bフレームなし・キーフレーム1秒: 遅延と再生開始待ちを短くする。
+    # x264のzerolatencyやNVENCのLow Latencyは、VRChat側で映像が灰色になるため使わない(TopazChat公式READMEの注意)
     $enc = [ordered]@{ rate_control = 'CBR'; bitrate = $S.Bitrate; keyint_sec = 1; bf = 0; profile = 'high' }
     switch ($Encoder) {
-        'nvidia' { $id = 'obs_nvenc_h264_tex'; $enc.preset = 'p4'; $enc.tune = 'll'; $enc.multipass = 'disabled'; $enc.lookahead = $false }
+        'nvidia' { $id = 'obs_nvenc_h264_tex'; $enc.preset = 'p4'; $enc.tune = 'hq'; $enc.multipass = 'disabled'; $enc.lookahead = $false }
         'amd' { $id = 'h264_texture_amf'; $enc.preset = 'balanced' }
-        'cpu' { $id = 'obs_x264'; $enc.preset = 'veryfast'; $enc.tune = 'zerolatency' }
+        'cpu' { $id = 'obs_x264'; $enc.preset = 'veryfast'; $enc.tune = ''; $enc.x264opts = 'rc-lookahead=0 sliced-threads=0' }
     }
     Write-Utf8 (Join-Path $dir 'streamEncoder.json') ($enc | ConvertTo-Json)
     Write-Utf8 (Join-Path $dir 'service.json') (@{
             type     = 'rtmp_custom'
-            settings = @{ server = "rtmp://127.0.0.1:$RtmpPort"; key = $StreamPath; use_auth = $false }
+            settings = @{ server = $Target.Rtmp; key = $Target.ObsKey; use_auth = $false }
         } | ConvertTo-Json)
     Write-Utf8 (Join-Path $dir 'basic.ini') @"
 [General]
